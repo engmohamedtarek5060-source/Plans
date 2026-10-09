@@ -70,10 +70,18 @@ class _AuthGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return BlocListener<AuthCubit, AuthState>(
       listenWhen: _sessionChanged,
-      listener: (_, __) => resetSessionState(ref),
+      // After the old shell has faded out: invalidating while its screens are
+      // still mounted would make them refetch immediately, with no token.
+      listener: (_, _) => Future<void>.delayed(
+        _resetDelay,
+        () => resetSessionState(ref),
+      ),
       child: _gate(),
     );
   }
+
+  /// Longer than the root cross-fade ([_RootTransition], 450 ms).
+  static const _resetDelay = Duration(milliseconds: 600);
 
   Widget _gate() {
     return BlocBuilder<AuthCubit, AuthState>(

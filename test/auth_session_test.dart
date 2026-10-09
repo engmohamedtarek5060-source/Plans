@@ -248,6 +248,52 @@ void main() {
       expect(signals, hasLength(1));
     });
 
+    test('a refresh answer wrapped in `data` is understood', () async {
+      final c = client(
+        api: acceptsOnlyNewToken,
+        refresh: (_) =>
+            (200, '{"data":{"accessToken":"new","refreshToken":"refresh-2"}}'),
+      );
+
+      final res = await c.dio.get<dynamic>(ApiEndpoints.dashboard);
+
+      expect(res.statusCode, 200);
+      expect(storage.accessToken, 'new');
+    });
+
+    test('a 2xx refresh without a token ends the session instead of looping',
+        () async {
+      final c = client(
+        api: (_) => (401, _unauthorizedBody),
+        refresh: (_) => (200, '{"ok":true}'),
+      );
+
+      final res = await c.dio.get<dynamic>(ApiEndpoints.dashboard);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(res.statusCode, 401);
+      expect(storage.hasSession, isFalse);
+      expect(signals, hasLength(1));
+    });
+
+    test('a refresh that finishes after logout does not restore the session',
+        () async {
+      final c = client(
+        api: (_) => (401, _unauthorizedBody),
+        refresh: (_) {
+          // The user signs out while the refresh is on the wire.
+          storage.clear();
+          return (200, '{"accessToken":"new","refreshToken":"refresh-2"}');
+        },
+      );
+
+      await c.dio.get<dynamic>(ApiEndpoints.dashboard);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      expect(storage.accessToken, isNull);
+      expect(storage.refreshToken, isNull);
+    });
+
     test('no refresh token means the session ends without calling refresh',
         () async {
       await storage.clear();
@@ -330,7 +376,10 @@ void main() {
       final res = await c.dio.get<dynamic>(ApiEndpoints.dashboard);
       await Future<void>.delayed(Duration.zero);
 
-      expect(res.statusCode, 200, reason: 'replayed with the current token');
+      // Not replayed: the new token may belong to a different account, and a
+      // request (possibly a POST) must never run under someone else's session.
+      expect(res.statusCode, 401);
+      expect(c.api.countFor(ApiEndpoints.dashboard), 1);
       expect(storage.accessToken, 'fresh');
       expect(c.refresh.requests, isEmpty);
       expect(signals, isEmpty);

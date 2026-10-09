@@ -129,6 +129,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         ),
       );
 
+  /// On the code step the email and password are fixed: the server is
+  /// verifying *that* account, and a 401 can then only mean a wrong code.
+  /// "Back to sign in" unlocks them.
+  Widget _lockedOnCodeStep(Widget field) => AbsorbPointer(
+        absorbing: _needsCode,
+        child: AnimatedOpacity(
+          opacity: _needsCode ? 0.55 : 1,
+          duration: const Duration(milliseconds: 200),
+          child: field,
+        ),
+      );
+
   static String? _validateCode(String? value, bool isArabic) {
     final code = (value ?? '').replaceAll(RegExp(r'\s'), '');
     if (code.length < 6 || code.length > 12) {
@@ -244,7 +256,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                           AutofillGroup(
                                             child: Column(
                                               children: [
-                                                CustomTextField(
+                                                _lockedOnCodeStep(
+                                                  CustomTextField(
                                                   controller: _emailController,
                                                   label: AppStrings.email(
                                                     isArabic,
@@ -265,11 +278,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                                         value,
                                                         isArabic: isArabic,
                                                       ),
+                                                  ),
                                                 ),
                                                 const SizedBox(
                                                   height: AppSpacing.md,
                                                 ),
-                                                CustomPasswordField(
+                                                _lockedOnCodeStep(
+                                                  CustomPasswordField(
                                                   controller:
                                                       _passwordController,
                                                   label: AppStrings.password(
@@ -292,6 +307,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                                         value,
                                                         isArabic: isArabic,
                                                       ),
+                                                  ),
                                                 ),
                                                 if (_needsCode) ...[
                                                   const SizedBox(

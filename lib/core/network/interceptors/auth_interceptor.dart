@@ -44,6 +44,11 @@ class AuthInterceptor extends Interceptor {
   /// The in-flight refresh, shared by every request that hits a 401 meanwhile.
   Future<bool>? _refreshing;
 
+  /// Access tokens this interceptor replaced, mapped to their successor. A
+  /// request signed with an old token is replayed only onto the token that a
+  /// refresh produced from it — never onto a different account's session.
+  final _refreshedFrom = <String, String>{};
+
   static const _kReplayed = 'auth.replayedAfterRefresh';
 
   /// Endpoints that establish a session. They are sent without a token, and a
@@ -89,6 +94,18 @@ class AuthInterceptor extends Interceptor {
           await pending;
         } catch (_) {
           // The refresh reports its own outcome; send with whatever we have.
+        }
+        // The refresh ended the session: don't send a request that can only
+        // come back 401 (and signal a second logout).
+        if ((_tokenStorage.accessToken ?? '').isEmpty) {
+          handler.reject(
+            DioException(
+              requestOptions: options,
+              type: DioExceptionType.cancel,
+              error: 'Session ended while waiting for token refresh',
+            ),
+          );
+          return;
         }
       }
       _sign(options, _tokenStorage.accessToken);
@@ -152,17 +169,33 @@ class AuthInterceptor extends Interceptor {
     final sentToken = _bearerOf(options);
 
     if (options.extra[_kReplayed] == true) {
-      // Rejected even with a fresh token: the session is really gone.
+      // Rejected even with a fresh token. If another refresh is running, let
+      // it finish first: its new token makes the check below a no-op instead
+      // of a false logout.
+      final pending = _refreshing;
+      if (pending != null) {
+        try {
+          await pending;
+        } catch (_) {}
+      }
       await _expireIfCurrent(sentToken);
       return null;
     }
 
     final current = _tokenStorage.accessToken;
-    final tokenAlreadyReplaced =
+    final hasOtherToken =
         current != null && current.isNotEmpty && current != sentToken;
 
-    final canReplay = tokenAlreadyReplaced || await _refreshOnce(sentToken);
-    if (!canReplay) return null;
+    if (hasOtherToken) {
+      // Replay only if a refresh turned the token this request carried into
+      // the current one. Otherwise the current token belongs to a newer
+      // session (possibly another user): hand back the 401, wipe nothing.
+      if (sentToken == null || _refreshedFrom[sentToken] != current) {
+        return null;
+      }
+    } else if (!await _refreshOnce(sentToken)) {
+      return null;
+    }
 
     final retry = options.copyWith(
       extra: {...options.extra, _kReplayed: true},
@@ -201,11 +234,17 @@ class AuthInterceptor extends Interceptor {
     }
 
     final status = response.statusCode ?? 0;
-    final body = response.data;
+    final raw = response.data;
+    // Same envelope tolerance as the login parser: `{...}` or `{data: {...}}`.
+    final body = raw is Map && raw['data'] is Map ? raw['data'] as Map : raw;
     if (status >= 200 && status < 300 && body is Map) {
       final access = body['accessToken'] ?? body['token'];
       final rotated = body['refreshToken'];
       if (access is String && access.isNotEmpty) {
+        // The user logged out (or someone else logged in) while this refresh
+        // was in flight: don't resurrect the old session.
+        if (_tokenStorage.refreshToken != refreshToken) return false;
+        if (sentToken != null) _refreshedFrom[sentToken] = access;
         await _tokenStorage.saveTokens(
           accessToken: access,
           // The backend rotates refresh tokens; keep the old one only if it
@@ -217,8 +256,12 @@ class AuthInterceptor extends Interceptor {
       }
     }
 
-    // 400/401/403: the refresh token is invalid, expired or revoked.
-    if (status >= 400 && status < 500 && status != 429) {
+    // 400/401/403: the refresh token is invalid, expired or revoked. A 2xx
+    // without a usable token is treated the same way: retrying it would turn
+    // every call into a 401 → refresh → 401 loop.
+    final rejected = status >= 400 && status < 500 && status != 429;
+    final unusable = status >= 200 && status < 300;
+    if (rejected || unusable) {
       await _expireIfCurrent(sentToken);
     }
     // 429 / 5xx / unexpected body: transient. Keep the session.
