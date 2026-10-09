@@ -176,7 +176,9 @@ class AuthInterceptor extends Interceptor {
       if (pending != null) {
         try {
           await pending;
-        } catch (_) {}
+        } catch (_) {
+          // The refresh reports its own outcome through storage.
+        }
       }
       await _expireIfCurrent(sentToken);
       return null;
@@ -190,9 +192,13 @@ class AuthInterceptor extends Interceptor {
       // Replay only if a refresh turned the token this request carried into
       // the current one. Otherwise the current token belongs to a newer
       // session (possibly another user): hand back the 401, wipe nothing.
-      if (sentToken == null || _refreshedFrom[sentToken] != current) {
-        return null;
+      // Follow the chain: old → new → newer, after back-to-back refreshes.
+      var token = sentToken;
+      final seen = <String>{};
+      while (token != null && token != current && seen.add(token)) {
+        token = _refreshedFrom[token];
       }
+      if (token != current) return null;
     } else if (!await _refreshOnce(sentToken)) {
       return null;
     }
@@ -260,7 +266,9 @@ class AuthInterceptor extends Interceptor {
     // without a usable token is treated the same way: retrying it would turn
     // every call into a 401 → refresh → 401 loop.
     final rejected = status >= 400 && status < 500 && status != 429;
-    final unusable = status >= 200 && status < 300;
+    // Only a JSON answer counts: an HTML page with 200 (e.g. a captive Wi-Fi
+    // portal) is a network problem, not a dead session.
+    final unusable = status >= 200 && status < 300 && body is Map;
     if (rejected || unusable) {
       await _expireIfCurrent(sentToken);
     }
@@ -274,6 +282,7 @@ class AuthInterceptor extends Interceptor {
     if (current != null && current.isNotEmpty && current != failedToken) {
       return;
     }
+    _refreshedFrom.clear();
     await _tokenStorage.clear();
     _sessionEvents.signalUnauthorized();
   }

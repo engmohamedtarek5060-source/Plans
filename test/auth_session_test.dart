@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -282,7 +283,7 @@ void main() {
         api: (_) => (401, _unauthorizedBody),
         refresh: (_) {
           // The user signs out while the refresh is on the wire.
-          storage.clear();
+          unawaited(storage.clear());
           return (200, '{"accessToken":"new","refreshToken":"refresh-2"}');
         },
       );

@@ -132,12 +132,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   /// On the code step the email and password are fixed: the server is
   /// verifying *that* account, and a 401 can then only mean a wrong code.
   /// "Back to sign in" unlocks them.
-  Widget _lockedOnCodeStep(Widget field) => AbsorbPointer(
-        absorbing: _needsCode,
-        child: AnimatedOpacity(
-          opacity: _needsCode ? 0.55 : 1,
-          duration: const Duration(milliseconds: 200),
-          child: field,
+  Widget _lockedOnCodeStep(Widget field) => ExcludeFocus(
+        // Blocks keyboard "next"/Tab as well as taps.
+        excluding: _needsCode,
+        child: AbsorbPointer(
+          absorbing: _needsCode,
+          child: AnimatedOpacity(
+            opacity: _needsCode ? 0.55 : 1,
+            duration: const Duration(milliseconds: 200),
+            child: field,
+          ),
         ),
       );
 
