@@ -1,12 +1,16 @@
 import 'package:intl/intl.dart';
 
 abstract final class Formatters {
+  /// Money always shows halalas (2 decimals): invoices, VAT and balances must
+  /// match the backend to the halala, so nothing is rounded for display.
+  ///
+  /// Digits are Western (0-9) in both languages, the convention for amounts
+  /// in Saudi business software and consistent with [signedCurrency].
+  static final _money = NumberFormat('#,##0.00', 'en_US');
+
   static String currency(num amount, {required String locale}) {
-    return NumberFormat.currency(
-      locale: locale == 'ar' ? 'ar_SA' : 'en_US',
-      symbol: locale == 'ar' ? 'ر.س' : 'SAR ',
-      decimalDigits: 0,
-    ).format(amount);
+    final digits = _money.format(amount);
+    return locale == 'ar' ? '$digits ر.س' : 'SAR $digits';
   }
 
   static String compact(num value, {required String locale}) {
@@ -22,7 +26,8 @@ abstract final class Formatters {
     required String locale,
     required bool positive,
   }) {
-    final digits = NumberFormat.decimalPattern('en').format(amount);
+    // The sign comes from [positive]; never let a negative amount add a second.
+    final digits = _money.format(amount.abs());
     final symbol = locale == 'ar' ? 'ر.س' : 'SAR';
     return '${positive ? '+' : '-'}$digits $symbol';
   }

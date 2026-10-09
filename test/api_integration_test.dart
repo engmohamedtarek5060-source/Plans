@@ -24,10 +24,25 @@ import 'package:saudiaaaa/features/treasury/data/models/bank_account_model.dart'
 /// This is what proves the models match the live contract — the API ships no
 /// response schemas, so nothing else can.
 ///
-///   flutter test test/api_integration_test.dart --tags integration
+/// Skipped by default (see dart_test.yaml). Credentials and the target come
+/// from the environment, never from source — point it at a TEST company:
+///
+///   flutter test test/api_integration_test.dart --run-skipped \
+///     --dart-define=API_BASE_URL=https://<staging-host>/api \
+///     --dart-define=IT_EMAIL=<test account> \
+///     --dart-define=IT_PASSWORD=<test password>
 void main() {
-  const email = 'claude.devtest+flutter@example.com';
-  const password = 'TestPass@123';
+  const email = String.fromEnvironment('IT_EMAIL');
+  const password = String.fromEnvironment('IT_PASSWORD');
+
+  if (email.isEmpty || password.isEmpty) {
+    test(
+      'integration credentials provided',
+      () {},
+      skip: 'Set IT_EMAIL and IT_PASSWORD via --dart-define to run.',
+    );
+    return;
+  }
 
   late TokenStorage tokenStorage;
   late ApiService api;

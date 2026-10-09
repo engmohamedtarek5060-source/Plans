@@ -17,6 +17,27 @@ if (hasReleaseSigning) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// A release build signed with the debug key can't be uploaded to Play (and
+// would install over nothing). Fail loudly instead of producing one silently.
+// For a local smoke test of a release build, pass -PallowDebugSigning=true.
+val allowDebugSigning =
+    (project.findProperty("allowDebugSigning") as String?)?.toBoolean() == true
+
+gradle.taskGraph.whenReady {
+    val buildsRelease = allTasks.any { task ->
+        val name = task.name
+        (name.startsWith("assemble") || name.startsWith("bundle")) &&
+            name.endsWith("Release")
+    }
+    if (buildsRelease && !hasReleaseSigning && !allowDebugSigning) {
+        throw GradleException(
+            "Release build requested but android/key.properties is missing. " +
+                "Add the release keystore (see docs) or pass " +
+                "-PallowDebugSigning=true for a local, non-distributable build."
+        )
+    }
+}
+
 android {
     namespace = "com.plans.saudiaaaa"
 

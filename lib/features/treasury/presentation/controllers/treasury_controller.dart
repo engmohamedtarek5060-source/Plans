@@ -17,9 +17,18 @@ class TreasuryState {
   final List<BankAccount> accounts;
   final List<BankTransaction> transactions;
 
-  /// Combined balance across every account.
-  double get totalBalance =>
-      accounts.fold<double>(0, (sum, a) => sum + a.balance);
+  /// The currency the headline total is shown in.
+  static const totalCurrency = 'SAR';
+
+  /// Combined balance of the SAR accounts. Accounts in other currencies are
+  /// left out: adding USD to SAR and labelling the sum "SAR" would be wrong.
+  /// (An account with no currency set is treated as SAR.)
+  double get totalBalance => accounts
+      .where((a) {
+        final c = a.currency.trim().toUpperCase();
+        return c.isEmpty || c == totalCurrency;
+      })
+      .fold<double>(0, (sum, a) => sum + a.balance);
 
   bool get isEmpty => accounts.isEmpty && transactions.isEmpty;
 }

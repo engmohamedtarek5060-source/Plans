@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,10 +13,10 @@ import 'package:saudiaaaa/core/widgets/custom_primary_button.dart';
 import 'package:saudiaaaa/core/widgets/custom_text_field.dart';
 import 'package:saudiaaaa/core/widgets/glass_surface.dart';
 import 'package:saudiaaaa/core/widgets/premium_background.dart';
+import 'package:saudiaaaa/features/auth/domain/failures/auth_failure.dart';
 import 'package:saudiaaaa/features/auth/presentation/auth_failure_message.dart';
 import 'package:saudiaaaa/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:saudiaaaa/features/auth/presentation/cubit/auth_state.dart';
-import 'package:saudiaaaa/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:saudiaaaa/features/auth/presentation/screens/register_screen.dart';
 import 'package:saudiaaaa/features/auth/presentation/widgets/login_language_toggle.dart';
 import 'package:saudiaaaa/features/auth/presentation/widgets/login_logo.dart';
@@ -27,11 +28,28 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
+/// Company self-signup creates a whole new tenant on the backend
+/// (`POST /auth/register`). Off in the field app; enable for a sales/demo
+/// build with `--dart-define=ENABLE_SELF_SIGNUP=true`.
+const bool kEnableSelfSignup = bool.fromEnvironment('ENABLE_SELF_SIGNUP');
+
 class _LoginScreenState extends ConsumerState<LoginScreen>
     with SingleTickerProviderStateMixin {
+  /// How long the button stays disabled after a 429 (the backend allows 5
+  /// login attempts per minute).
+  static const _rateLimitCooldown = Duration(seconds: 60);
+
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _codeController = TextEditingController();
+
+  /// The account has two-factor sign-in on: show the code step.
+  bool _needsCode = false;
+
+  /// Set while the server is refusing attempts (429).
+  bool _coolingDown = false;
+  Timer? _cooldownTimer;
   late final AnimationController _entranceController;
   late final Animation<double> _fadeAnimation;
   late final Animation<Offset> _slideAnimation;
@@ -59,29 +77,64 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
   @override
   void dispose() {
+    _cooldownTimer?.cancel();
     _entranceController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _codeController.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     FocusManager.instance.primaryFocus?.unfocus();
     final cubit = context.read<AuthCubit>();
-    if (cubit.isLoading) return;
+    if (cubit.isLoading || _coolingDown) return;
 
     final isValid = _formKey.currentState?.validate() ?? false;
-    if (kDebugMode) {
-      debugPrint('LoginScreen validation: ${isValid ? 'passed' : 'failed'}');
-    }
     if (!isValid) return;
 
-    if (kDebugMode) debugPrint('LoginScreen submission started');
     await cubit.login(
       email: _emailController.text.trim(),
       password: _passwordController.text,
+      twoFactorCode: _needsCode ? _codeController.text.trim() : null,
     );
-    if (kDebugMode) debugPrint('LoginScreen submission completed');
+  }
+
+  void _startCooldown() {
+    _cooldownTimer?.cancel();
+    setState(() => _coolingDown = true);
+    _cooldownTimer = Timer(_rateLimitCooldown, () {
+      if (mounted) setState(() => _coolingDown = false);
+    });
+  }
+
+  void _leaveCodeStep() {
+    _codeController.clear();
+    setState(() => _needsCode = false);
+  }
+
+  /// There is no self-service reset endpoint on the backend: an administrator
+  /// resets passwords. Say so instead of pretending to send an email.
+  Future<void> _showPasswordHelp(bool isArabic) => showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(AppStrings.forgotPassword(isArabic)),
+          content: Text(AppStrings.passwordResetByAdmin(isArabic)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(isArabic ? 'حسنًا' : 'OK'),
+            ),
+          ],
+        ),
+      );
+
+  static String? _validateCode(String? value, bool isArabic) {
+    final code = (value ?? '').replaceAll(RegExp(r'\s'), '');
+    if (code.length < 6 || code.length > 12) {
+      return AppStrings.twoFactorCodeRequired(isArabic);
+    }
+    return null;
   }
 
   @override
@@ -98,9 +151,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                 next is AuthUnauthenticated && next.failure != null,
             listener: (context, state) {
               if (state is AuthUnauthenticated && state.failure != null) {
+                final failure = state.failure!;
+                if (failure is TwoFactorRequiredFailure) {
+                  // Not an error: move to the code step.
+                  setState(() => _needsCode = true);
+                  context.read<AuthCubit>().clearFailure();
+                  return;
+                }
+                if (failure is RateLimitedFailure) _startCooldown();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(state.failure!.localized(isArabic)),
+                    content: Text(failure.localized(isArabic)),
                     backgroundColor: colors.error,
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
@@ -216,10 +277,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                                   ),
                                                   prefixIcon: Icons
                                                       .lock_outline_rounded,
-                                                  textInputAction:
-                                                      TextInputAction.done,
+                                                  textInputAction: _needsCode
+                                                      ? TextInputAction.next
+                                                      : TextInputAction.done,
                                                   onFieldSubmitted: (_) =>
-                                                      _submit(),
+                                                      _needsCode
+                                                          ? null
+                                                          : _submit(),
                                                   autofillHints: const [
                                                     AutofillHints.password,
                                                   ],
@@ -229,6 +293,51 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                                         isArabic: isArabic,
                                                       ),
                                                 ),
+                                                if (_needsCode) ...[
+                                                  const SizedBox(
+                                                    height: AppSpacing.md,
+                                                  ),
+                                                  Text(
+                                                    AppStrings.twoFactorHint(
+                                                      isArabic,
+                                                    ),
+                                                    style: TextStyle(
+                                                      color:
+                                                          colors.textSecondary,
+                                                      fontSize: 13,
+                                                      height: 1.4,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(
+                                                    height: AppSpacing.sm,
+                                                  ),
+                                                  CustomTextField(
+                                                    controller: _codeController,
+                                                    label: AppStrings
+                                                        .twoFactorCodeLabel(
+                                                      isArabic,
+                                                    ),
+                                                    prefixIcon: Icons
+                                                        .verified_user_outlined,
+                                                    keyboardType:
+                                                        TextInputType.text,
+                                                    textInputAction:
+                                                        TextInputAction.done,
+                                                    autofocus: true,
+                                                    autocorrect: false,
+                                                    enableSuggestions: false,
+                                                    autofillHints: const [
+                                                      AutofillHints.oneTimeCode,
+                                                    ],
+                                                    onFieldSubmitted: (_) =>
+                                                        _submit(),
+                                                    validator: (value) =>
+                                                        _validateCode(
+                                                          value,
+                                                          isArabic,
+                                                        ),
+                                                  ),
+                                                ],
                                               ],
                                             ),
                                           ),
@@ -236,25 +345,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                           Align(
                                             alignment:
                                                 AlignmentDirectional.centerEnd,
-                                            child: TextButton(
-                                              onPressed: () =>
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute<void>(
-                                                      builder: (_) =>
-                                                          const ForgotPasswordScreen(),
+                                            child: _needsCode
+                                                ? TextButton(
+                                                    onPressed: isLoading
+                                                        ? null
+                                                        : _leaveCodeStep,
+                                                    child: Text(
+                                                      AppStrings.backToSignIn(
+                                                        isArabic,
+                                                      ),
+                                                    ),
+                                                  )
+                                                : TextButton(
+                                                    onPressed: () =>
+                                                        _showPasswordHelp(
+                                                          isArabic,
+                                                        ),
+                                                    child: Text(
+                                                      AppStrings.forgotPassword(
+                                                        isArabic,
+                                                      ),
                                                     ),
                                                   ),
-                                              child: Text(
-                                                AppStrings.forgotPassword(
-                                                  isArabic,
-                                                ),
-                                              ),
-                                            ),
                                           ),
                                           const SizedBox(height: AppSpacing.sm),
                                           CustomPrimaryButton(
-                                            label: AppStrings.signIn(isArabic),
-                                            onPressed: isLoading
+                                            label: _needsCode
+                                                ? AppStrings.verify(isArabic)
+                                                : AppStrings.signIn(isArabic),
+                                            onPressed: isLoading || _coolingDown
                                                 ? null
                                                 : _submit,
                                             isLoading: isLoading,
@@ -265,32 +384,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                       ),
                                     ),
                                     const SizedBox(height: AppSpacing.xl),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          AppStrings.noAccount(isArabic),
-                                          style: TextStyle(
-                                            color: colors.textSecondary,
-                                            fontSize: 14,
+                                    if (kEnableSelfSignup)
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            AppStrings.noAccount(isArabic),
+                                            style: TextStyle(
+                                              color: colors.textSecondary,
+                                              fontSize: 14,
+                                            ),
                                           ),
-                                        ),
-                                        TextButton(
-                                          onPressed: isLoading
-                                              ? null
-                                              : () => Navigator.of(context).push(
-                                                  MaterialPageRoute<void>(
-                                                    builder: (_) =>
-                                                        const RegisterScreen(),
-                                                  ),
-                                                ),
-                                          child: Text(
-                                            AppStrings.signUp(isArabic),
+                                          TextButton(
+                                            onPressed: isLoading
+                                                ? null
+                                                : () => Navigator.of(context)
+                                                    .push(
+                                                      MaterialPageRoute<void>(
+                                                        builder: (_) =>
+                                                            const RegisterScreen(),
+                                                      ),
+                                                    ),
+                                            child: Text(
+                                              AppStrings.signUp(isArabic),
+                                            ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
+                                        ],
+                                      ),
                                     const SizedBox(height: AppSpacing.md),
                                   ],
                                 ),

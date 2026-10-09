@@ -51,9 +51,19 @@ class _FakeAuthRepository implements AuthRepository {
   /// What the last [register] call sent, so tests can assert the payload.
   Map<String, String>? lastRegisterArgs;
 
+  /// Thrown by [login] when set, standing in for a backend rejection.
+  ApiException? Function(String? twoFactorCode)? loginError;
+
   @override
-  Future<AuthUser> login({required String email, required String password}) async =>
-      _user;
+  Future<AuthUser> login({
+    required String email,
+    required String password,
+    String? twoFactorCode,
+  }) async {
+    final error = loginError?.call(twoFactorCode);
+    if (error != null) throw error;
+    return _user;
+  }
 
   @override
   Future<AuthUser> register({
@@ -87,12 +97,19 @@ AuthCubit _cubit(_FakeAuthRepository repo, SessionEvents events) => AuthCubit(
       sessionEvents: events,
     );
 
-/// Answers every request with the given status, so the interceptor chain runs
-/// exactly as it would against a real server — no socket involved.
+/// A fake server: answers each request from [respond], so the interceptor
+/// chain runs exactly as it would against the real backend — no socket.
 class _StubAdapter implements HttpClientAdapter {
-  _StubAdapter(this.statusCode);
+  _StubAdapter(this.respond);
 
-  final int statusCode;
+  /// Returns `(status, jsonBody)` for a request, or throws a [DioException]
+  /// to simulate a network failure.
+  final (int, String) Function(RequestOptions options) respond;
+
+  final requests = <RequestOptions>[];
+
+  int countFor(String path) =>
+      requests.where((r) => r.path.contains(path)).length;
 
   @override
   Future<ResponseBody> fetch(
@@ -100,9 +117,13 @@ class _StubAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    requests.add(options);
+    // Yield so parallel requests genuinely overlap.
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    final (status, body) = respond(options);
     return ResponseBody.fromString(
-      '{"statusCode":$statusCode,"code":"UNAUTHORIZED","message":"Invalid or expired token"}',
-      statusCode,
+      body,
+      status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },
@@ -113,62 +134,205 @@ class _StubAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
+const _unauthorizedBody =
+    '{"statusCode":401,"code":"UNAUTHORIZED","message":"Invalid or expired token"}';
+
 void main() {
   group('AuthInterceptor', () {
     late TokenStorage storage;
     late SessionEvents events;
-    late AuthInterceptor interceptor;
+    late List<void> signals;
 
     setUp(() async {
       storage = TokenStorage(store: _InMemoryStore());
-      await storage.saveTokens(accessToken: 'token-123');
+      await storage.saveTokens(accessToken: 'old', refreshToken: 'refresh-1');
       events = SessionEvents();
-      interceptor = AuthInterceptor(tokenStorage: storage, sessionEvents: events);
+      signals = <void>[];
+      events.onUnauthorized.listen(signals.add);
     });
 
     tearDown(() => events.dispose());
 
+    /// Builds a client wired like [ApiService]: 4xx resolve instead of throw.
+    ///
+    /// [api] answers normal calls; [refresh] answers `/auth/refresh`.
+    ({Dio dio, _StubAdapter api, _StubAdapter refresh}) client({
+      required (int, String) Function(RequestOptions) api,
+      (int, String) Function(RequestOptions)? refresh,
+    }) {
+      final apiAdapter = _StubAdapter(api);
+      final refreshAdapter = _StubAdapter(
+        refresh ??
+            (_) => (200, '{"accessToken":"new","refreshToken":"refresh-2"}'),
+      );
+      final dio = Dio(
+        BaseOptions(
+          baseUrl: 'https://stub.test',
+          validateStatus: (s) => s != null && s < 500,
+        ),
+      )..httpClientAdapter = apiAdapter;
+      final refreshDio = Dio(
+        BaseOptions(
+          baseUrl: 'https://stub.test',
+          validateStatus: (s) => s != null,
+        ),
+      )..httpClientAdapter = refreshAdapter;
+      dio.interceptors.add(
+        AuthInterceptor(
+          tokenStorage: storage,
+          sessionEvents: events,
+          dio: dio,
+          refreshDio: refreshDio,
+        ),
+      );
+      return (dio: dio, api: apiAdapter, refresh: refreshAdapter);
+    }
+
+    /// 401 for the expired token, 200 for the refreshed one.
+    (int, String) acceptsOnlyNewToken(RequestOptions o) =>
+        o.headers['Authorization'] == 'Bearer new'
+            ? (200, '{"ok":true}')
+            : (401, _unauthorizedBody);
+
     test('attaches the bearer token to authenticated requests', () {
+      final c = client(api: (_) => (200, '{}'));
       final options = RequestOptions(path: ApiEndpoints.invoices);
-      interceptor.onRequest(options, RequestInterceptorHandler());
-      expect(options.headers['Authorization'], 'Bearer token-123');
+      (c.dio.interceptors.whereType<AuthInterceptor>().single)
+          .onRequest(options, RequestInterceptorHandler());
+      expect(options.headers['Authorization'], 'Bearer old');
     });
 
     test('does not attach the token to login', () {
+      final c = client(api: (_) => (200, '{}'));
       final options = RequestOptions(path: ApiEndpoints.login);
-      interceptor.onRequest(options, RequestInterceptorHandler());
+      (c.dio.interceptors.whereType<AuthInterceptor>().single)
+          .onRequest(options, RequestInterceptorHandler());
       expect(options.headers.containsKey('Authorization'), isFalse);
     });
 
-    /// Runs a request that the server answers with 401, through the real
-    /// interceptor chain.
-    Future<void> request401(String path) async {
-      final dio = Dio(BaseOptions(baseUrl: 'https://stub.test'))
-        ..httpClientAdapter = _StubAdapter(401)
-        ..interceptors.add(interceptor);
-      await expectLater(dio.get<dynamic>(path), throwsA(isA<DioException>()));
+    test('an expired token is refreshed and the request replayed', () async {
+      final c = client(api: acceptsOnlyNewToken);
+
+      final res = await c.dio.get<dynamic>(ApiEndpoints.dashboard);
+
+      expect(res.statusCode, 200);
+      expect(storage.accessToken, 'new');
+      expect(storage.refreshToken, 'refresh-2', reason: 'rotated token kept');
+      expect(c.refresh.countFor(ApiEndpoints.refresh), 1);
+      expect(signals, isEmpty);
+    });
+
+    test('parallel 401s share a single refresh', () async {
+      final c = client(api: acceptsOnlyNewToken);
+
+      final results = await Future.wait([
+        for (var i = 0; i < 5; i++) c.dio.get<dynamic>(ApiEndpoints.dashboard),
+      ]);
+
+      expect(results.map((r) => r.statusCode), everyElement(200));
+      expect(c.refresh.countFor(ApiEndpoints.refresh), 1);
+      expect(signals, isEmpty);
+    });
+
+    test('a rejected refresh token ends the session once', () async {
+      final c = client(
+        api: (_) => (401, _unauthorizedBody),
+        refresh: (_) => (401, _unauthorizedBody),
+      );
+
+      final res = await c.dio.get<dynamic>(ApiEndpoints.dashboard);
       await Future<void>.delayed(Duration.zero);
-    }
 
-    test('a 401 on an authenticated call clears the session and signals',
+      expect(res.statusCode, 401);
+      expect(storage.hasSession, isFalse);
+      expect(signals, hasLength(1));
+    });
+
+    test('no refresh token means the session ends without calling refresh',
         () async {
-      final signals = <void>[];
-      events.onUnauthorized.listen(signals.add);
+      await storage.clear();
+      await storage.saveTokens(accessToken: 'old');
+      final c = client(api: (_) => (401, _unauthorizedBody));
 
-      await request401(ApiEndpoints.dashboard);
+      await c.dio.get<dynamic>(ApiEndpoints.dashboard);
+      await Future<void>.delayed(Duration.zero);
 
+      expect(c.refresh.requests, isEmpty);
+      expect(storage.hasSession, isFalse);
+      expect(signals, hasLength(1));
+    });
+
+    test('a refresh that cannot reach the server keeps the session', () async {
+      final c = client(
+        api: (_) => (401, _unauthorizedBody),
+        refresh: (o) => throw DioException.connectionError(
+          requestOptions: o,
+          reason: 'offline',
+        ),
+      );
+
+      final res = await c.dio.get<dynamic>(ApiEndpoints.dashboard);
+
+      expect(res.statusCode, 401);
+      expect(storage.accessToken, 'old');
+      expect(signals, isEmpty);
+    });
+
+    test('a replay rejected again ends the session instead of looping',
+        () async {
+      final c = client(api: (_) => (401, _unauthorizedBody));
+
+      await c.dio.get<dynamic>(ApiEndpoints.dashboard);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(c.refresh.countFor(ApiEndpoints.refresh), 1);
+      expect(c.api.countFor(ApiEndpoints.dashboard), 2);
       expect(storage.hasSession, isFalse);
       expect(signals, hasLength(1));
     });
 
     test('a 401 from login does not sign the user out', () async {
-      final signals = <void>[];
-      events.onUnauthorized.listen(signals.add);
+      final c = client(api: (_) => (401, _unauthorizedBody));
 
-      await request401(ApiEndpoints.login);
+      await c.dio.post<dynamic>(ApiEndpoints.login, data: {});
+      await Future<void>.delayed(Duration.zero);
 
       // A wrong password must leave any existing session untouched.
-      expect(storage.hasSession, isTrue);
+      expect(storage.accessToken, 'old');
+      expect(c.refresh.requests, isEmpty);
+      expect(signals, isEmpty);
+    });
+
+    test('a 401 from logout neither refreshes nor signals', () async {
+      final c = client(api: (_) => (401, _unauthorizedBody));
+
+      await c.dio.post<dynamic>(ApiEndpoints.logout, data: {});
+      await Future<void>.delayed(Duration.zero);
+
+      expect(c.refresh.requests, isEmpty);
+      expect(signals, isEmpty);
+    });
+
+    test('a late 401 for an old token never wipes a newer session', () async {
+      // While a request signed with the old token is on the wire, the user
+      // logs in again; the server then rejects the old token.
+      final c = client(
+        api: (o) {
+          if (o.headers['Authorization'] == 'Bearer old') {
+            // Updates the in-memory token synchronously, like a new login.
+            storage.saveTokens(accessToken: 'fresh', refreshToken: 'r');
+            return (401, _unauthorizedBody);
+          }
+          return (200, '{"ok":true}');
+        },
+      );
+
+      final res = await c.dio.get<dynamic>(ApiEndpoints.dashboard);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(res.statusCode, 200, reason: 'replayed with the current token');
+      expect(storage.accessToken, 'fresh');
+      expect(c.refresh.requests, isEmpty);
       expect(signals, isEmpty);
     });
   });
@@ -294,6 +458,60 @@ void main() {
       expect(
         (state.failure! as NetworkAuthFailure).message,
         'password must be longer than or equal to 6 characters',
+      );
+    });
+
+    test('a 2FA rejection without a code asks for the code', () async {
+      repo.loginError = (code) => code == null
+          ? const ApiException(
+              kind: ApiErrorKind.unauthorized,
+              message: 'Two-factor code required',
+              statusCode: 401,
+              code: 'TWO_FACTOR_REQUIRED',
+            )
+          : null;
+      final cubit = _cubit(repo, events);
+
+      await cubit.login(email: 'a@b.com', password: 'x');
+      expect(
+        cubit.state,
+        const AuthUnauthenticated(failure: TwoFactorRequiredFailure()),
+      );
+
+      await cubit.login(email: 'a@b.com', password: 'x', twoFactorCode: '123456');
+      expect(cubit.state, const AuthAuthenticated(_user));
+    });
+
+    test('a wrong 2FA code is reported as such, not as bad credentials',
+        () async {
+      repo.loginError = (_) => const ApiException(
+            kind: ApiErrorKind.unauthorized,
+            message: 'Invalid credentials',
+            statusCode: 401,
+          );
+      final cubit = _cubit(repo, events);
+
+      await cubit.login(email: 'a@b.com', password: 'x', twoFactorCode: '000000');
+
+      expect(
+        cubit.state,
+        const AuthUnauthenticated(failure: InvalidTwoFactorCodeFailure()),
+      );
+    });
+
+    test('a 429 on login is reported as rate limiting', () async {
+      repo.loginError = (_) => const ApiException(
+            kind: ApiErrorKind.rateLimited,
+            message: 'Too many requests',
+            statusCode: 429,
+          );
+      final cubit = _cubit(repo, events);
+
+      await cubit.login(email: 'a@b.com', password: 'x');
+
+      expect(
+        cubit.state,
+        const AuthUnauthenticated(failure: RateLimitedFailure()),
       );
     });
 

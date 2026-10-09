@@ -77,9 +77,21 @@ class NotificationsSheet extends ConsumerWidget {
                     if (asyncList.valueOrNull?.items.any((n) => !n.isRead) ??
                         false)
                       TextButton(
-                        onPressed: () => ref
-                            .read(notificationsListProvider.notifier)
-                            .markAllRead(),
+                        onPressed: () async {
+                          final messenger = ScaffoldMessenger.of(context);
+                          final ok = await ref
+                              .read(notificationsListProvider.notifier)
+                              .markAllRead();
+                          if (!ok) {
+                            messenger.showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  AppStrings.errorTitle(isArabic),
+                                ),
+                              ),
+                            );
+                          }
+                        },
                         child: Text(
                           isArabic ? 'تعليم الكل كمقروء' : 'Mark all read',
                         ),

@@ -68,7 +68,10 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
   }
 
   Future<void> _submit(bool isArabic) async {
-    if (!_formKey.currentState!.validate()) return;
+    // A second tap while the first is in flight does nothing (and must not
+    // show a spurious error).
+    if (ref.read(addExpenseControllerProvider).isLoading) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final employeeId = _employeeId;
     final category = _category;
@@ -284,9 +287,8 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
               // A read-only field driven by the picker: free-typed dates in two
               // calendars and two numeral systems are not worth parsing.
               readOnly: true,
-              controller: TextEditingController(
-                text: Formatters.date(_date, locale: locale),
-              ),
+              controller: _dateController
+                ..text = Formatters.date(_date, locale: locale),
               prefixIcon: Icons.event_outlined,
               onTap: isSubmitting ? null : _pickDate,
             ),

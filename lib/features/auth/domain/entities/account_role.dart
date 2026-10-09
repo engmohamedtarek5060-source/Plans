@@ -1,50 +1,92 @@
 /// The signed-in account's permission level, as the backend reports it.
 ///
-/// The exact enum `/api/users` validates against:
-/// `ADMIN, MANAGER, ACCOUNTANT, HR, SALES, SUPPORT, USER`. Confirmed by
-/// probing on 2026-07-21; the OpenAPI spec ships no response schemas.
+/// Mirrors the `role` enum of `CreateUserDto` in the backend's OpenAPI spec
+/// (`/api/docs-json`). Roles are matched exactly on the server — there is no
+/// hierarchy, so ADMIN does not inherit ACCOUNTANT's permissions.
 ///
-/// Distinct from `UserRole`, which is the local pre-login choice. This one is
+/// Distinct from `UserRole`, the legacy local pre-login choice. This one is
 /// authoritative after sign-in: an account's real permissions cannot be decided
 /// by what someone tapped on a selection screen.
 enum AccountRole {
   admin('ADMIN'),
   manager('MANAGER'),
   accountant('ACCOUNTANT'),
+  financeManager('FINANCE_MANAGER'),
   hr('HR'),
   sales('SALES'),
   support('SUPPORT'),
 
-  /// The base role. Everyone inside a company holds one of the roles above;
-  /// `USER` is the least privileged and the only one routed to the user-facing
-  /// dashboard.
-  user('USER');
+  /// A regular company employee (not a customer — customers sign in through
+  /// the separate portal endpoints).
+  user('USER'),
+  projectManager('PROJECT_MANAGER'),
+  siteEngineer('SITE_ENGINEER'),
+  quantitySurveyor('QUANTITY_SURVEYOR'),
+  documentController('DOCUMENT_CONTROLLER'),
+  safetyOfficer('SAFETY_OFFICER'),
+  foreman('FOREMAN'),
+
+  /// A value this build does not recognise (or none at all). Never guessed
+  /// into a real role: the app shows a "not supported" screen instead, so a
+  /// role added server-side can't silently land someone in the wrong place.
+  unknown('');
 
   const AccountRole(this.apiValue);
 
-  /// The value the backend sends and accepts.
+  /// The value the backend sends and accepts. Empty for [unknown].
   final String apiValue;
+
+  /// Every role the backend can assign, i.e. all values except [unknown].
+  static List<AccountRole> get known =>
+      values.where((r) => r != AccountRole.unknown).toList(growable: false);
 
   /// Parses the `role` field of an authenticated user.
   ///
-  /// Case-insensitive, and unknown values fall back to [user]: a role added
-  /// server-side later must not strand an existing client on a blank screen,
-  /// and the least-privileged destination is the safe guess.
+  /// Case-insensitive and whitespace-tolerant. Anything unrecognised maps to
+  /// [unknown].
   static AccountRole fromApi(String? value) {
     final normalized = value?.trim().toUpperCase() ?? '';
-    if (normalized.isEmpty) return AccountRole.user;
-    for (final role in AccountRole.values) {
+    if (normalized.isEmpty) return AccountRole.unknown;
+    for (final role in known) {
       if (role.apiValue == normalized) return role;
     }
-    return AccountRole.user;
+    return AccountRole.unknown;
   }
 
-  /// Whether this role works *inside* the company and gets the company
-  /// dashboard.
-  ///
-  /// Everything except [user]: a manager, accountant, HR or sales person all
-  /// need the operational app, not the client-facing portal. Expressed as
-  /// "not user" rather than a list so a role added to the enum defaults to the
-  /// company side only if it is deliberately placed above [user].
-  bool get isCompanyStaff => this != AccountRole.user;
+  /// Whether this build knows how to serve this role.
+  bool get isSupported => this != AccountRole.unknown;
+
+  /// Roles whose daily work happens on a construction site.
+  bool get isFieldRole => const {
+        AccountRole.projectManager,
+        AccountRole.siteEngineer,
+        AccountRole.quantitySurveyor,
+        AccountRole.documentController,
+        AccountRole.safetyOfficer,
+        AccountRole.foreman,
+      }.contains(this);
+
+  /// Short display name.
+  String label(bool isArabic) => switch (this) {
+        AccountRole.admin => isArabic ? 'مدير النظام' : 'Administrator',
+        AccountRole.manager => isArabic ? 'مدير' : 'Manager',
+        AccountRole.accountant => isArabic ? 'محاسب' : 'Accountant',
+        AccountRole.financeManager =>
+          isArabic ? 'المدير المالي' : 'Finance manager',
+        AccountRole.hr => isArabic ? 'الموارد البشرية' : 'HR',
+        AccountRole.sales => isArabic ? 'المبيعات' : 'Sales',
+        AccountRole.support => isArabic ? 'الدعم' : 'Support',
+        AccountRole.user => isArabic ? 'موظف' : 'Employee',
+        AccountRole.projectManager =>
+          isArabic ? 'مدير المشروع' : 'Project manager',
+        AccountRole.siteEngineer => isArabic ? 'مهندس موقع' : 'Site engineer',
+        AccountRole.quantitySurveyor =>
+          isArabic ? 'مهندس كميات' : 'Quantity surveyor',
+        AccountRole.documentController =>
+          isArabic ? 'مراقب المستندات' : 'Document controller',
+        AccountRole.safetyOfficer =>
+          isArabic ? 'مسؤول السلامة' : 'Safety officer',
+        AccountRole.foreman => isArabic ? 'مراقب عمال' : 'Foreman',
+        AccountRole.unknown => isArabic ? 'غير معروف' : 'Unknown',
+      };
 }

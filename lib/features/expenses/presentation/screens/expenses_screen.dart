@@ -17,6 +17,7 @@ import 'package:saudiaaaa/core/widgets/screen_header.dart';
 import 'package:saudiaaaa/core/widgets/skeleton_loader.dart';
 import 'package:saudiaaaa/features/expenses/domain/entities/expense.dart';
 import 'package:saudiaaaa/features/expenses/presentation/controllers/expenses_controller.dart';
+import 'package:saudiaaaa/features/expenses/presentation/screens/add_expense_screen.dart';
 
 class ExpensesScreen extends ConsumerStatefulWidget {
   const ExpensesScreen({super.key});
@@ -42,6 +43,14 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
     final asyncExpenses = ref.watch(expensesControllerProvider);
 
     return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'add-expense',
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const AddExpenseScreen()),
+        ),
+        icon: const Icon(Icons.add_rounded),
+        label: Text(AppStrings.addExpense(isArabic)),
+      ),
       body: PremiumBackground(
         child: SafeArea(
           child: asyncExpenses.when(

@@ -16,6 +16,7 @@ import 'package:saudiaaaa/features/dashboard/presentation/controllers/dashboard_
 import 'package:saudiaaaa/features/dashboard/presentation/widgets/activity_list_tile.dart';
 import 'package:saudiaaaa/features/dashboard/presentation/widgets/chart_placeholder.dart';
 import 'package:saudiaaaa/features/dashboard/presentation/widgets/quick_action_chip.dart';
+import 'package:saudiaaaa/features/expenses/presentation/screens/add_expense_screen.dart';
 import 'package:saudiaaaa/features/shell/presentation/providers/shell_provider.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -149,8 +150,11 @@ class DashboardScreen extends ConsumerWidget {
                         icon: Icons.add_card_outlined,
                         label: AppStrings.addExpense(isArabic),
                         color: colors.kpiExpense,
-                        onTap: () =>
-                            ref.read(shellIndexProvider.notifier).setIndex(4),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const AddExpenseScreen(),
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),

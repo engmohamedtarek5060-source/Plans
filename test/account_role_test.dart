@@ -37,66 +37,82 @@ AuthUser _userWithRole(String role) => AuthUser(
 
 void main() {
   group('AccountRole', () {
-    test('parses every value the backend validates against', () {
-      // The exact enum from `POST /api/users`:
-      // "role must be one of the following values: ADMIN, MANAGER,
-      //  ACCOUNTANT, HR, SALES, SUPPORT, USER"
+    test('parses every value the backend can assign', () {
+      // The `role` enum of CreateUserDto in /api/docs-json.
       const backendEnum = [
         'ADMIN',
         'MANAGER',
         'ACCOUNTANT',
+        'FINANCE_MANAGER',
         'HR',
         'SALES',
         'SUPPORT',
         'USER',
+        'PROJECT_MANAGER',
+        'SITE_ENGINEER',
+        'QUANTITY_SURVEYOR',
+        'DOCUMENT_CONTROLLER',
+        'SAFETY_OFFICER',
+        'FOREMAN',
       ];
 
       expect(
-        AccountRole.values.map((r) => r.apiValue),
-        containsAll(backendEnum),
-        reason: 'every backend role must be modelled',
-      );
-      expect(
-        AccountRole.values,
-        hasLength(backendEnum.length),
-        reason: 'no invented roles',
+        AccountRole.known.map((r) => r.apiValue),
+        unorderedEquals(backendEnum),
+        reason: 'every backend role modelled, and no invented ones',
       );
 
       for (final value in backendEnum) {
-        expect(AccountRole.fromApi(value).apiValue, value);
+        final role = AccountRole.fromApi(value);
+        expect(role.apiValue, value);
+        expect(role.isSupported, isTrue);
       }
     });
 
     test('is case-insensitive and tolerates whitespace', () {
       expect(AccountRole.fromApi('admin'), AccountRole.admin);
       expect(AccountRole.fromApi('  Admin  '), AccountRole.admin);
+      expect(AccountRole.fromApi('site_engineer'), AccountRole.siteEngineer);
     });
 
-    test('falls back to the least-privileged role for unknown input', () {
-      // A role added server-side later must not strand the client.
-      expect(AccountRole.fromApi('SUPERUSER'), AccountRole.user);
-      expect(AccountRole.fromApi(null), AccountRole.user);
-      expect(AccountRole.fromApi(''), AccountRole.user);
+    test('never guesses a real role for unknown input', () {
+      // Guessing would put someone on screens they can't use.
+      expect(AccountRole.fromApi('SUPERUSER'), AccountRole.unknown);
+      expect(AccountRole.fromApi(null), AccountRole.unknown);
+      expect(AccountRole.fromApi(''), AccountRole.unknown);
+      expect(AccountRole.unknown.isSupported, isFalse);
     });
 
-    test('routes every company-side role to the company dashboard', () {
+    test('every role has a label in both languages', () {
       for (final role in AccountRole.values) {
-        expect(
-          role.isCompanyStaff,
-          role != AccountRole.user,
-          reason: '$role should ${role == AccountRole.user ? "not " : ""}'
-              'be company staff',
-        );
+        expect(role.label(true), isNotEmpty);
+        expect(role.label(false), isNotEmpty);
       }
+    });
+
+    test('field roles are exactly the construction-site roles', () {
+      expect(
+        AccountRole.values.where((r) => r.isFieldRole),
+        unorderedEquals([
+          AccountRole.projectManager,
+          AccountRole.siteEngineer,
+          AccountRole.quantitySurveyor,
+          AccountRole.documentController,
+          AccountRole.safetyOfficer,
+          AccountRole.foreman,
+        ]),
+      );
     });
   });
 
   group('AuthUser.accountRole', () {
     test('derives the destination from the server role, not a local choice',
         () {
-      expect(_userWithRole('ADMIN').accountRole.isCompanyStaff, isTrue);
-      expect(_userWithRole('ACCOUNTANT').accountRole.isCompanyStaff, isTrue);
-      expect(_userWithRole('USER').accountRole.isCompanyStaff, isFalse);
+      expect(_userWithRole('ADMIN').accountRole.isSupported, isTrue);
+      expect(_userWithRole('FOREMAN').accountRole.isSupported, isTrue);
+      // USER is a company employee on this backend, not a customer.
+      expect(_userWithRole('USER').accountRole.isSupported, isTrue);
+      expect(_userWithRole('ROBOT').accountRole.isSupported, isFalse);
     });
   });
 

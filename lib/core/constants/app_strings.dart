@@ -281,4 +281,47 @@ abstract final class AppStrings {
   static String clientHomeEmptySubtitle(bool isArabic) => isArabic
       ? 'ستظهر طلباتك وفواتيرك هنا فور توفرها'
       : 'Your orders and invoices will appear here';
+
+  // Unsupported role
+  static String unsupportedRoleTitle(bool isArabic) =>
+      isArabic ? 'نوع الحساب غير مدعوم' : 'Account type not supported';
+  static String unsupportedRoleBody(bool isArabic, String role) => isArabic
+      ? 'صلاحية حسابك ($role) غير مدعومة في هذا الإصدار من التطبيق. حدّث التطبيق أو تواصل مع مدير النظام.'
+      : 'Your account role ($role) is not supported by this version of the '
+          'app. Update the app or contact your administrator.';
+
+  // Two-factor sign-in
+  static String twoFactorTitle(bool isArabic) =>
+      isArabic ? 'التحقق بخطوتين' : 'Two-step verification';
+  static String twoFactorHint(bool isArabic) => isArabic
+      ? 'أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة، أو رمزًا احتياطيًا'
+      : 'Enter the 6-digit code from your authenticator app, or a backup code';
+  static String twoFactorCodeLabel(bool isArabic) =>
+      isArabic ? 'رمز التحقق' : 'Verification code';
+  static String twoFactorInvalid(bool isArabic) =>
+      isArabic ? 'رمز التحقق غير صحيح' : 'That code is not valid';
+  static String twoFactorCodeRequired(bool isArabic) => isArabic
+      ? 'الرمز يتكوّن من 6 إلى 12 خانة'
+      : 'The code is 6 to 12 characters';
+  static String verify(bool isArabic) => isArabic ? 'تحقق' : 'Verify';
+  static String backToSignIn(bool isArabic) =>
+      isArabic ? 'العودة لتسجيل الدخول' : 'Back to sign in';
+
+  // Rate limit
+  static String tooManyAttempts(bool isArabic) => isArabic
+      ? 'محاولات كثيرة. انتظر دقيقة ثم حاول مرة أخرى'
+      : 'Too many attempts. Wait a minute and try again';
+
+  // Password reset (no self-service endpoint on the backend)
+  static String passwordResetByAdmin(bool isArabic) => isArabic
+      ? 'إعادة تعيين كلمة المرور تتم عن طريق مدير النظام في شركتك. تواصل معه ليرسل لك كلمة مرور جديدة.'
+      : 'Passwords are reset by your company administrator. Contact them to '
+          'get a new password.';
+
+  // Logout confirmation
+  static String logoutConfirmTitle(bool isArabic) =>
+      isArabic ? 'تسجيل الخروج؟' : 'Sign out?';
+  static String logoutConfirmBody(bool isArabic) => isArabic
+      ? 'ستحتاج لتسجيل الدخول مرة أخرى لاستخدام التطبيق'
+      : "You'll need to sign in again to use the app";
 }

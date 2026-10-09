@@ -36,6 +36,10 @@ on:
     - cron: "0 6 1 */2 *"
 
 # Two releases uploading at once would race for the same build number.
+# Least privilege: the job only needs to read the code.
+permissions:
+  contents: read
+
 concurrency:
   group: ios-testflight
   cancel-in-progress: false
@@ -111,9 +115,15 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          # Passed through env, never pasted into the script: a crafted input
+          # must not be able to run shell commands on the runner.
+          INPUT_BUILD_NUMBER: ${{ inputs.build_number }}
         run: |
-          if [ -n "${{ inputs.build_number }}" ]; then
-            echo "value=${{ inputs.build_number }}" >> "$GITHUB_OUTPUT"
+          if [ -n "$INPUT_BUILD_NUMBER" ]; then
+            if ! [[ "$INPUT_BUILD_NUMBER" =~ ^[0-9]+$ ]]; then
+              echo "::error::build_number must be digits only"; exit 1
+            fi
+            echo "value=$INPUT_BUILD_NUMBER" >> "$GITHUB_OUTPUT"
           else
             NEXT=$(python3 .github/scripts/asc.py next-build-number \
               --bundle-id "$BUNDLE_ID" \
@@ -258,12 +268,15 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           TESTERS: ${{ vars.TESTFLIGHT_TESTERS }}
+          # Free-text inputs go through env (quoted below), not into the script.
+          TESTER_GROUP: ${{ inputs.tester_group || 'Internal Testers' }}
+          RELEASE_NOTES: ${{ inputs.release_notes || 'Automated build.' }}
         run: |
           python3 .github/scripts/asc.py release \
             --bundle-id "$BUNDLE_ID" \
             --build-id "${{ steps.processing.outputs.build_id }}" \
-            --group "${{ inputs.tester_group || 'Internal Testers' }}" \
-            --notes "${{ inputs.release_notes || 'Automated build.' }}" \
+            --group "$TESTER_GROUP" \
+            --notes "$RELEASE_NOTES" \
             --testers "$TESTERS"
 
       # Kept so a failed upload can be retried from the artifact without a
@@ -299,12 +312,14 @@ jobs:
 
       - name: Summary
         if: success()
+        env:
+          TESTER_GROUP: ${{ inputs.tester_group || 'Internal Testers' }}
         run: |
           {
             echo "### Released to TestFlight"
             echo ""
             echo "- Bundle ID: \`$BUNDLE_ID\`"
             echo "- Version: ${{ steps.version.outputs.value }} (${{ steps.buildnum.outputs.value }})"
-            echo "- Group: ${{ inputs.tester_group || 'Internal Testers' }}"
+            echo "- Group: $TESTER_GROUP"
             echo "- Expires: 90 days from now; the cron rebuilds every ~60 days"
           } >> "$GITHUB_STEP_SUMMARY"

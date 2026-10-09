@@ -115,11 +115,23 @@ class NotificationsController
     });
   }
 
-  Future<void> markAllRead() async {
-    final repo = ref.read(notificationsRepositoryProvider);
-    await repo.markAllRead();
+  bool _markingAllRead = false;
+
+  /// Marks everything read. Returns false (and leaves the list as it was) if
+  /// the server call failed, so the caller can tell the user.
+  Future<bool> markAllRead() async {
+    if (_markingAllRead) return true;
+    _markingAllRead = true;
+    try {
+      await ref.read(notificationsRepositoryProvider).markAllRead();
+    } catch (_) {
+      return false;
+    } finally {
+      _markingAllRead = false;
+    }
     // Refresh both the list and the badge so the UI reflects the change.
     ref.invalidate(unreadNotificationsProvider);
     await refresh();
+    return true;
   }
 }

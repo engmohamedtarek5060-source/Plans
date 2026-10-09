@@ -80,8 +80,12 @@ class TokenStorage {
     _cachedRefreshToken = refreshToken;
     try {
       await _store.write(key: _kAccessToken, value: accessToken);
+      // Mirror memory exactly: a stale refresh token left on disk would be
+      // restored on the next launch and paired with the wrong access token.
       if (refreshToken != null) {
         await _store.write(key: _kRefreshToken, value: refreshToken);
+      } else {
+        await _store.delete(key: _kRefreshToken);
       }
     } catch (e) {
       // Keep the in-memory session: the user stays logged in for this run.

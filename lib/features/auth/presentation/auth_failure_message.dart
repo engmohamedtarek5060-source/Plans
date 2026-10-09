@@ -15,6 +15,9 @@ extension AuthFailureMessage on AuthFailure {
         // Carries a specific cause (offline, timeout, server error) — showing
         // it beats a generic "something went wrong".
         NetworkAuthFailure(:final localized) => localized(isArabic),
+        TwoFactorRequiredFailure() => AppStrings.twoFactorHint(isArabic),
+        InvalidTwoFactorCodeFailure() => AppStrings.twoFactorInvalid(isArabic),
+        RateLimitedFailure() => AppStrings.tooManyAttempts(isArabic),
         SessionExpiredFailure() => AppStrings.sessionExpired(isArabic),
         UnexpectedAuthFailure() => AppStrings.errorTitle(isArabic),
       };

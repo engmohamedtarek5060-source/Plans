@@ -17,6 +17,7 @@ class ApiService {
     required TokenStorage tokenStorage,
     required SessionEvents sessionEvents,
     Dio? dio,
+    Dio? refreshDio,
   }) : _dio = dio ?? Dio() {
     _dio.options = BaseOptions(
       baseUrl: ApiConfig.baseUrl,
@@ -33,6 +34,8 @@ class ApiService {
       AuthInterceptor(
         tokenStorage: tokenStorage,
         sessionEvents: sessionEvents,
+        dio: _dio,
+        refreshDio: refreshDio,
       ),
       const LoggingInterceptor(),
       // Last, so a retried request re-enters the chain above it and is signed

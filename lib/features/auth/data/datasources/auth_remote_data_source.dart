@@ -12,10 +12,16 @@ class AuthRemoteDataSource {
   Future<AuthSessionModel> login({
     required String email,
     required String password,
+    String? twoFactorCode,
   }) async {
     final json = await _api.postObject(
       ApiEndpoints.login,
-      body: {'email': email, 'password': password},
+      body: {
+        'email': email,
+        'password': password,
+        // Omitted, not null: the backend rejects unknown/empty properties.
+        if (twoFactorCode != null) 'twoFactorCode': twoFactorCode,
+      },
     );
     return AuthSessionModel.fromJson(json);
   }

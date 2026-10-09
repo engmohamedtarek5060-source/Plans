@@ -33,6 +33,22 @@ final class EmailAlreadyRegisteredFailure extends AuthFailure {
   const EmailAlreadyRegisteredFailure();
 }
 
+/// The account has two-factor sign-in on and no code was sent. Not an error
+/// for the user: the login screen moves to the code step.
+final class TwoFactorRequiredFailure extends AuthFailure {
+  const TwoFactorRequiredFailure();
+}
+
+/// A two-factor code was sent and the server rejected it.
+final class InvalidTwoFactorCodeFailure extends AuthFailure {
+  const InvalidTwoFactorCodeFailure();
+}
+
+/// Too many sign-in attempts (429). The screen holds the button for a while.
+final class RateLimitedFailure extends AuthFailure {
+  const RateLimitedFailure();
+}
+
 /// The session ended server-side (a 401 on any authenticated call).
 final class SessionExpiredFailure extends AuthFailure {
   const SessionExpiredFailure();

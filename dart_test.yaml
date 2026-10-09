@@ -1,0 +1,6 @@
+# Tests tagged `integration` talk to a real backend. They never run as part of
+# a plain `flutter test` (locally or in CI); run them on purpose against a
+# test company with `--run-skipped` (see test/api_integration_test.dart).
+tags:
+  integration:
+    skip: "Hits a real backend. Run explicitly with --run-skipped."

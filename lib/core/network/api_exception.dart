@@ -16,6 +16,9 @@ enum ApiErrorKind {
   /// well-formed, the server just cannot accept it.
   conflict,
   validation,
+
+  /// 429: too many requests (login is limited to 5/min and 20/10min per IP).
+  rateLimited,
   server,
   badResponse,
   cancelled,
@@ -136,10 +139,14 @@ class ApiException implements Exception {
     }
 
     if (status == 403) {
+      // The backend's message names the roles that may do this; it is the
+      // useful part, so keep it in both languages.
       return ApiException(
         kind: ApiErrorKind.forbidden,
         message: serverMessage ?? 'You do not have permission to do that.',
-        messageAr: 'ليس لديك صلاحية للقيام بذلك.',
+        messageAr: serverMessage == null
+            ? 'ليس لديك صلاحية للقيام بذلك.'
+            : 'ليس لديك صلاحية للقيام بذلك. ($serverMessage)',
         statusCode: status,
         code: code,
       );
@@ -171,10 +178,14 @@ class ApiException implements Exception {
       // Prefer the first field error: it is the actionable one.
       final detail =
           fieldErrors.isNotEmpty ? fieldErrors.first : serverMessage;
+      // The backend's validation text is English-only. Arabic users get an
+      // Arabic sentence with the server's detail kept for context.
       return ApiException(
         kind: ApiErrorKind.validation,
         message: detail ?? 'Some of the submitted data is invalid.',
-        messageAr: detail ?? 'بعض البيانات المُدخلة غير صحيحة.',
+        messageAr: detail == null
+            ? 'بعض البيانات المُدخلة غير صحيحة.'
+            : 'بعض البيانات المُدخلة غير صحيحة: $detail',
         statusCode: status,
         code: code,
         fieldErrors: fieldErrors,
@@ -183,7 +194,7 @@ class ApiException implements Exception {
 
     if (status == 429) {
       return ApiException(
-        kind: ApiErrorKind.server,
+        kind: ApiErrorKind.rateLimited,
         message: serverMessage ?? 'Too many attempts. Please wait and retry.',
         messageAr: 'محاولات كثيرة جدًا. يرجى الانتظار ثم إعادة المحاولة.',
         statusCode: status,

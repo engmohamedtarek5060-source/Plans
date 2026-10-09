@@ -8,8 +8,13 @@ class LoginUser {
   Future<AuthUser> call({
     required String email,
     required String password,
+    String? twoFactorCode,
   }) =>
-      _repository.login(email: email, password: password);
+      _repository.login(
+        email: email,
+        password: password,
+        twoFactorCode: twoFactorCode,
+      );
 }
 
 /// Creates a company account and signs the new owner in.

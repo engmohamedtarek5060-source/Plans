@@ -7,7 +7,6 @@ import 'package:saudiaaaa/core/theme/app_colors.dart';
 import 'package:saudiaaaa/core/theme/app_effects.dart';
 import 'package:saudiaaaa/core/theme/app_spacing.dart';
 import 'package:saudiaaaa/core/theme/theme_provider.dart';
-import 'package:saudiaaaa/core/utils/formatters.dart';
 import 'package:saudiaaaa/core/widgets/app_card.dart';
 import 'package:saudiaaaa/core/widgets/screen_header.dart';
 import 'package:saudiaaaa/core/widgets/section_header.dart';
@@ -109,57 +108,9 @@ class MoreScreen extends ConsumerWidget {
           icon: Icons.logout_rounded,
           title: AppStrings.logout(isArabic),
           subtitle: isArabic ? 'العودة لصفحة الدخول' : 'Return to sign in',
-          onTap: () => context.read<AuthCubit>().logout(),
+          onTap: () => _confirmLogout(context, isArabic),
           isDestructive: true,
           trailing: Icon(Icons.chevron_right_rounded, color: colors.error),
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        AppCard(
-          gradient: AppColors.brandGradient,
-          borderColor: AppColors.brandPrimary.withValues(alpha: 0.3),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(AppSpacing.chipRadius),
-                ),
-                child: const Icon(Icons.verified_rounded, color: Colors.white),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Plans ERP',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        fontSize: 16,
-                      ),
-                    ),
-                    Text(
-                      isArabic ? 'الخطة المتقدمة · نشط' : 'Advanced · Active',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Colors.white.withValues(alpha: 0.8),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Text(
-                Formatters.currency(299, locale: isArabic ? 'ar' : 'en'),
-                style: const TextStyle(
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                  fontSize: 15,
-                ),
-              ),
-            ],
-          ),
         ),
         const SizedBox(height: AppSpacing.xxl),
       ],
@@ -254,7 +205,11 @@ class _ProfileCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppSpacing.chipRadius),
               ),
               child: Text(
-                user.role,
+                user.accountRole.isSupported
+                    ? user.accountRole.label(
+                        Localizations.localeOf(context).languageCode == 'ar',
+                      )
+                    : user.role,
                 style: const TextStyle(
                   color: AppColors.brandPrimary,
                   fontSize: 11,
@@ -377,4 +332,28 @@ class _SettingsTileState extends State<_SettingsTile> {
       ),
     );
   }
+}
+
+/// Asks before signing out; a mis-tap on a field device shouldn't cost the
+/// session (and with it any form the user was about to fill).
+Future<void> _confirmLogout(BuildContext context, bool isArabic) async {
+  final cubit = context.read<AuthCubit>();
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(AppStrings.logoutConfirmTitle(isArabic)),
+      content: Text(AppStrings.logoutConfirmBody(isArabic)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(AppStrings.cancel(isArabic)),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(AppStrings.logout(isArabic)),
+        ),
+      ],
+    ),
+  );
+  if (confirmed ?? false) await cubit.logout();
 }

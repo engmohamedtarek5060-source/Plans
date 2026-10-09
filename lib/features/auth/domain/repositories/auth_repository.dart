@@ -1,9 +1,12 @@
 import 'package:saudiaaaa/features/auth/domain/entities/auth_user.dart';
 
 abstract class AuthRepository {
+  /// [twoFactorCode] is the 6-digit authenticator code (or an 8-character
+  /// backup code), sent only when the account has two-factor sign-in on.
   Future<AuthUser> login({
     required String email,
     required String password,
+    String? twoFactorCode,
   });
 
   /// Creates a company and its first (ADMIN) user, then signs them in.

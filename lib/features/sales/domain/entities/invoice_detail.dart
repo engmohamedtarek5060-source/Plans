@@ -53,5 +53,5 @@ class InvoiceDetail {
   final List<InvoiceLine> lines;
 
   /// Amount still owed.
-  double get balanceDue => (total - paidAmount).clamp(0, double.infinity);
+  double get balanceDue => (total - paidAmount).clamp(0.0, double.infinity);
 }

@@ -8,7 +8,8 @@ import 'package:saudiaaaa/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:saudiaaaa/features/auth/presentation/cubit/auth_state.dart';
 import 'package:saudiaaaa/features/auth/presentation/screens/login_screen.dart';
 import 'package:saudiaaaa/features/auth/presentation/screens/splash_screen.dart';
-import 'package:saudiaaaa/features/client/presentation/screens/client_home_screen.dart';
+import 'package:saudiaaaa/features/auth/presentation/screens/unsupported_role_screen.dart';
+import 'package:saudiaaaa/features/auth/presentation/session_reset.dart';
 import 'package:saudiaaaa/features/company/presentation/screens/company_dashboard_screen.dart';
 
 /// Root gate after the branded splash: session restore, then login or home.
@@ -54,11 +55,27 @@ class _AppRootState extends ConsumerState<AppRoot> {
 }
 
 /// Session gate: splash while restoring, login when signed out, home when in.
-class _AuthGate extends StatelessWidget {
+class _AuthGate extends ConsumerWidget {
   const _AuthGate({super.key});
 
+  /// True when [next] no longer belongs to the account in [prev]: a logout,
+  /// a forced logout, or a different user signing in.
+  static bool _sessionChanged(AuthState prev, AuthState next) {
+    if (prev is! AuthAuthenticated) return false;
+    if (next is AuthAuthenticated) return next.user.id != prev.user.id;
+    return next is AuthUnauthenticated;
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    return BlocListener<AuthCubit, AuthState>(
+      listenWhen: _sessionChanged,
+      listener: (_, __) => resetSessionState(ref),
+      child: _gate(),
+    );
+  }
+
+  Widget _gate() {
     return BlocBuilder<AuthCubit, AuthState>(
       // AuthLoading is deliberately excluded: the login/register screens own
       // that state via their button spinners, and swapping the tree under a
@@ -84,10 +101,15 @@ class _AuthGate extends StatelessWidget {
     );
   }
 
-  /// Company staff land in the ERP shell; everyone else in the client portal.
-  Widget _destinationFor(AuthUser user) => user.accountRole.isCompanyStaff
+  /// Every role the backend can assign is company staff (customers use the
+  /// separate portal). A role this build doesn't know gets an explicit
+  /// "not supported" screen rather than a guessed destination.
+  Widget _destinationFor(AuthUser user) => user.accountRole.isSupported
       ? const CompanyDashboardScreen(key: ValueKey('company'))
-      : const ClientHomeScreen(key: ValueKey('client'));
+      : UnsupportedRoleScreen(
+          key: const ValueKey('unsupported-role'),
+          rawRole: user.role,
+        );
 }
 
 /// The cross-fade every root-level screen swap uses.

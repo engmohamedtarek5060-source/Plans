@@ -44,6 +44,8 @@ class AddExpenseController extends AutoDisposeAsyncNotifier<void> {
   /// the server assigns the claim number, total and status, so re-reading is the
   /// only way to show the row as it actually exists.
   Future<bool> submit(NewExpense expense) async {
+    // Two taps in the same frame must not file the claim twice.
+    if (state.isLoading) return false;
     state = const AsyncLoading();
 
     final result = await AsyncValue.guard(

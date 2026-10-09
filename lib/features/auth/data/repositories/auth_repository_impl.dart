@@ -16,14 +16,19 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource _remote;
   final TokenStorage _tokenStorage;
 
+  static const _logoutTimeout = Duration(seconds: 5);
+
   @override
   Future<AuthUser> login({
     required String email,
     required String password,
+    String? twoFactorCode,
   }) async {
+    final code = twoFactorCode?.replaceAll(RegExp(r'\s'), '');
     final session = await _remote.login(
       email: email.trim(),
       password: password,
+      twoFactorCode: (code == null || code.isEmpty) ? null : code,
     );
     return _persistSession(session, source: 'Login');
   }
@@ -79,10 +84,14 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> logout() async {
     try {
       // Read before clearing: the backend needs the refresh token to revoke it.
-      await _remote.logout(refreshToken: _tokenStorage.refreshToken);
-    } on ApiException {
-      // The local session must be dropped even if the server call fails,
-      // otherwise a network blip would strand the user in a logged-in shell.
+      // Bounded: signing out must feel instant even on a dead connection.
+      await _remote
+          .logout(refreshToken: _tokenStorage.refreshToken)
+          .timeout(_logoutTimeout);
+    } catch (_) {
+      // The local session must be dropped even if the server call fails or
+      // times out, otherwise a network blip would strand the user in a
+      // logged-in shell.
     } finally {
       await _tokenStorage.clear();
     }
