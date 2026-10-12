@@ -18,9 +18,6 @@
 # --- flutter_secure_storage (Android Keystore, reflective) ------------------
 -keep class com.it_nomads.fluttersecurestorage.** { *; }
 
-# --- image_picker -----------------------------------------------------------
--keep class io.flutter.plugins.imagepicker.** { *; }
-
 # --- Keep annotations and generic signatures (used by (de)serialization) ----
 -keepattributes *Annotation*
 -keepattributes Signature

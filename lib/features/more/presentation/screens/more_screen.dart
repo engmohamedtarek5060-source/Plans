@@ -73,7 +73,7 @@ class MoreScreen extends ConsumerWidget {
           title: isArabic ? 'العربية' : 'English',
           subtitle: isArabic ? 'English' : 'العربية',
           onTap: () => ref.read(localeProvider.notifier).toggle(),
-          trailing: Icon(
+          trailing: const Icon(
             Icons.swap_horiz_rounded,
             color: AppColors.brandPrimary,
           ),

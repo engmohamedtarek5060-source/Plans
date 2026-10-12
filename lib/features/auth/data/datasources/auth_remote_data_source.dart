@@ -19,8 +19,9 @@ class AuthRemoteDataSource {
       body: {
         'email': email,
         'password': password,
-        // Omitted, not null: the backend rejects unknown/empty properties.
-        if (twoFactorCode != null) 'twoFactorCode': twoFactorCode,
+        // Omitted when null (not sent as null): the backend rejects
+        // unknown/empty properties.
+        'twoFactorCode': ?twoFactorCode,
       },
     );
     return AuthSessionModel.fromJson(json);

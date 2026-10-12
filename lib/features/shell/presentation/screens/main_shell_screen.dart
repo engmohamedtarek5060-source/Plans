@@ -14,9 +14,9 @@ import 'package:saudiaaaa/core/widgets/premium_background.dart';
 import 'package:saudiaaaa/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:saudiaaaa/features/inventory/presentation/screens/inventory_screen.dart';
 import 'package:saudiaaaa/features/more/presentation/screens/more_screen.dart';
-import 'package:saudiaaaa/features/sales/presentation/screens/sales_screen.dart';
 import 'package:saudiaaaa/features/notifications/presentation/controllers/notifications_controller.dart';
 import 'package:saudiaaaa/features/notifications/presentation/widgets/notifications_sheet.dart';
+import 'package:saudiaaaa/features/sales/presentation/screens/sales_screen.dart';
 import 'package:saudiaaaa/features/shell/presentation/providers/shell_provider.dart';
 import 'package:saudiaaaa/features/treasury/presentation/screens/treasury_screen.dart';
 

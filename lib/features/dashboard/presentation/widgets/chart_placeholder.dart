@@ -47,8 +47,8 @@ class ChartPlaceholder extends StatelessWidget {
                   color: AppColors.brandPrimary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppSpacing.chipRadius),
                 ),
-                child: Text(
-                  '6M',
+                child: const Text(
+                  '12M',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,

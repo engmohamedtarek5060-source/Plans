@@ -12,7 +12,14 @@
         android:label="Plans"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:networkSecurityConfig="@xml/network_security_config">
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+        <!-- No cloud backup or device-to-device transfer: the session lives in
+             encrypted storage whose key is bound to this device's Keystore.
+             A restored copy can't be decrypted on another device, and a
+             session token must not leave the device anyway. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"

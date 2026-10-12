@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saudiaaaa/core/utils/json_parse.dart';
+import 'package:saudiaaaa/features/inventory/data/models/product_model.dart';
 import 'package:saudiaaaa/features/inventory/domain/entities/product.dart';
-import 'package:saudiaaaa/features/sales/data/models/invoice_model.dart';
+import 'package:saudiaaaa/features/notifications/data/models/notification_model.dart';
 import 'package:saudiaaaa/features/sales/data/models/invoice_detail_model.dart';
+import 'package:saudiaaaa/features/sales/data/models/invoice_model.dart';
 import 'package:saudiaaaa/features/sales/domain/entities/invoice.dart';
 import 'package:saudiaaaa/features/treasury/data/models/bank_account_model.dart';
-import 'package:saudiaaaa/features/inventory/data/models/product_model.dart';
-import 'package:saudiaaaa/features/notifications/data/models/notification_model.dart';
 
 /// Guards the two traps this backend sets:
 ///  1. money arrives as JSON *strings* (Prisma Decimal), not numbers;

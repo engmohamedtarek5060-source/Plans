@@ -41,7 +41,8 @@ gradle.taskGraph.whenReady {
 android {
     namespace = "com.plans.saudiaaaa"
 
-    compileSdk = flutter.compileSdkVersion
+    // Must be at least the target API (see targetSdk below).
+    compileSdk = maxOf(flutter.compileSdkVersion, 36)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -59,18 +60,37 @@ android {
         applicationId = "com.erp.plans"
 
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        // Google Play: since 31 Aug 2026, new apps and updates must target
+        // Android 16 (API 36) or higher. Never drop below it, whatever the
+        // Flutter default is.
+        targetSdk = maxOf(flutter.targetSdkVersion, 36)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
     signingConfigs {
         if (hasReleaseSigning) {
+            // Every key must be present: a missing one would otherwise fail
+            // with an unhelpful "null cannot be cast to String".
+            fun signingProp(name: String): String =
+                (keystoreProperties[name] as String?)?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: throw GradleException(
+                        "android/key.properties is missing '$name'. It needs " +
+                            "storePassword, keyPassword, keyAlias and storeFile."
+                    )
+
             create("release") {
-                keyAlias = keystoreProperties["keyAlias"] as String
-                keyPassword = keystoreProperties["keyPassword"] as String
-                storeFile = keystoreProperties["storeFile"]?.let { file(it) }
-                storePassword = keystoreProperties["storePassword"] as String
+                keyAlias = signingProp("keyAlias")
+                keyPassword = signingProp("keyPassword")
+                storePassword = signingProp("storePassword")
+                storeFile = file(signingProp("storeFile")).also {
+                    if (!it.exists()) {
+                        throw GradleException(
+                            "Keystore not found at ${it.absolutePath} " +
+                                "(storeFile in android/key.properties)."
+                        )
+                    }
+                }
             }
         }
     }

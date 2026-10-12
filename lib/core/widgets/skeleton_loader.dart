@@ -101,8 +101,8 @@ class ListSkeleton extends StatelessWidget {
     return Column(
       children: List.generate(
         itemCount,
-        (index) => Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+        (index) => const Padding(
+          padding: EdgeInsets.only(bottom: AppSpacing.xs),
           child: SkeletonLoader(
             height: 76,
             borderRadius: AppSpacing.cardRadius,

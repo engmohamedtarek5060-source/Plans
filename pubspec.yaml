@@ -1,5 +1,5 @@
 name: saudiaaaa
-description: "A new Flutter project."
+description: "Plans ERP — field and back-office mobile app for the Plans ERP backend."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
@@ -32,8 +32,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  intl: any
-  image_picker: ^1.0.4
+  intl: ^0.20.2
   cupertino_icons: ^1.0.8
   flutter_riverpod: ^2.6.1
   flutter_bloc: ^9.1.1

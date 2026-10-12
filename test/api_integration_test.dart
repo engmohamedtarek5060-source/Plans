@@ -6,11 +6,11 @@ import 'package:saudiaaaa/core/network/api_config.dart';
 import 'package:saudiaaaa/core/network/api_exception.dart';
 import 'package:saudiaaaa/core/network/api_service.dart';
 import 'package:saudiaaaa/core/network/session_events.dart';
-import 'package:saudiaaaa/core/utils/json_parse.dart';
 import 'package:saudiaaaa/core/storage/token_storage.dart';
+import 'package:saudiaaaa/core/utils/json_parse.dart';
+import 'package:saudiaaaa/features/auth/data/datasources/auth_remote_data_source.dart';
 // ignore: unused_import
 import 'package:saudiaaaa/features/auth/domain/entities/auth_user.dart';
-import 'package:saudiaaaa/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:saudiaaaa/features/dashboard/data/models/dashboard_stats_model.dart';
 import 'package:saudiaaaa/features/expenses/data/models/expense_model.dart';
 import 'package:saudiaaaa/features/inventory/data/models/product_model.dart';
@@ -28,9 +28,9 @@ import 'package:saudiaaaa/features/treasury/data/models/bank_account_model.dart'
 /// from the environment, never from source — point it at a TEST company:
 ///
 ///   flutter test test/api_integration_test.dart --run-skipped \
-///     --dart-define=API_BASE_URL=https://<staging-host>/api \
-///     --dart-define=IT_EMAIL=<test account> \
-///     --dart-define=IT_PASSWORD=<test password>
+///     --dart-define=API_BASE_URL=https://STAGING_HOST/api \
+///     --dart-define=IT_EMAIL=TEST_ACCOUNT_EMAIL \
+///     --dart-define=IT_PASSWORD=TEST_ACCOUNT_PASSWORD
 void main() {
   const email = String.fromEnvironment('IT_EMAIL');
   const password = String.fromEnvironment('IT_PASSWORD');

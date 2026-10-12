@@ -180,7 +180,7 @@ class _CustomPrimaryButtonState extends State<CustomPrimaryButton>
   _ButtonColors _resolveColors(BuildContext context) {
     final isDark = context.isDarkMode;
     return switch (widget.variant) {
-      ButtonVariant.primary => _ButtonColors(
+      ButtonVariant.primary => const _ButtonColors(
           background: AppColors.brandPrimary,
           foreground: Colors.white,
         ),
@@ -196,7 +196,7 @@ class _CustomPrimaryButtonState extends State<CustomPrimaryButton>
           foreground: AppColors.brandPrimary,
           border: context.appColors.cardBorder,
         ),
-      ButtonVariant.danger => _ButtonColors(
+      ButtonVariant.danger => const _ButtonColors(
           background: AppColors.brandError,
           foreground: Colors.white,
         ),
