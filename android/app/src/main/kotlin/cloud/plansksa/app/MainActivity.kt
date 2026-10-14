@@ -1,4 +1,4 @@
-package com.plans.saudiaaaa
+package cloud.plansksa.app
 
 import io.flutter.embedding.android.FlutterActivity
 

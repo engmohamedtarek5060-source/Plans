@@ -39,7 +39,7 @@ gradle.taskGraph.whenReady {
 }
 
 android {
-    namespace = "com.plans.saudiaaaa"
+    namespace = "cloud.plansksa.app"
 
     // Must be at least the target API (see targetSdk below).
     compileSdk = maxOf(flutter.compileSdkVersion, 36)
@@ -55,9 +55,9 @@ android {
     }
 
     defaultConfig {
-        // IMPORTANT:
-        // This MUST match the package name of the existing Google Play app.
-        applicationId = "com.erp.plans"
+        // The app's identity on Google Play. It can never change after the
+        // first upload: a different id is a different app on the store.
+        applicationId = "cloud.plansksa.app"
 
         minSdk = flutter.minSdkVersion
         // Google Play: since 31 Aug 2026, new apps and updates must target

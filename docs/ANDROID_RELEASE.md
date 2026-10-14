@@ -1,6 +1,6 @@
 # Android release (Google Play)
 
-Package: `com.erp.plans` · Output: Android App Bundle (`.aab`) · Target API ≥ 36.
+Package: `cloud.plansksa.app` · Output: Android App Bundle (`.aab`) · Target API ≥ 36.
 
 ## One-time setup
 
