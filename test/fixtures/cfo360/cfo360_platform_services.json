@@ -1,0 +1,2061 @@
+{
+ "package": "ENTERPRISE",
+ "summary": {
+  "total": 64,
+  "active": 14,
+  "paused": 0,
+  "availableInPackage": 64
+ },
+ "departments": [
+  {
+   "key": "office",
+   "nameEn": "Office of the CFO",
+   "nameAr": "مكتب المدير المالي",
+   "missionEn": "Direction, performance and decisions at executive level.",
+   "missionAr": "التوجيه وقياس الأداء ودعم القرار على المستوى التنفيذي.",
+   "icon": "Crown",
+   "leadRoleKey": "VIRTUAL_CFO",
+   "automationArea": "REPORTING",
+   "activeCount": 3,
+   "services": [
+    {
+     "key": "office.executiveBrief",
+     "departmentKey": "office",
+     "nameEn": "Executive financial brief",
+     "nameAr": "الملخص المالي التنفيذي",
+     "purposeEn": "A monthly one-page view of performance, cash, risks and the decisions due.",
+     "purposeAr": "عرض شهري في صفحة واحدة للأداء والنقد والمخاطر والقرارات المستحقة.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "VIRTUAL_CFO",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "periods.defined",
+      "bank.glLinked",
+      "ar.subledgerTiesToControl",
+      "ap.subledgerTiesToControl"
+     ],
+     "deliverables": [
+      "EXECUTIVE_BRIEF"
+     ],
+     "kpiKeys": [
+      "revenueGrowth",
+      "netMargin",
+      "cashRunway"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:08.355Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "office.financialStrategy",
+     "departmentKey": "office",
+     "nameEn": "Financial strategy & targets",
+     "nameAr": "الاستراتيجية المالية والمستهدفات",
+     "purposeEn": "Translate business goals into financial targets, owners and a review rhythm.",
+     "purposeAr": "تحويل أهداف المنشأة إلى مستهدفات مالية ومسؤولين وإيقاع مراجعة.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "VIRTUAL_CFO",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "company.identity",
+      "gl.postedJournals",
+      "budget.approved"
+     ],
+     "deliverables": [
+      "STRATEGY_MEMO",
+      "KPI_SCORECARD"
+     ],
+     "kpiKeys": [
+      "revenueGrowth",
+      "ebitdaMargin"
+     ],
+     "engagementTypeKey": "QUARTERLY_REVIEW",
+     "defaultSlaHours": 240,
+     "slaHours": null,
+     "effectiveSlaHours": 240,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "office.kpiScorecard",
+     "departmentKey": "office",
+     "nameEn": "KPI scorecard",
+     "nameAr": "بطاقة مؤشرات الأداء",
+     "purposeEn": "Track agreed KPIs against targets with the source of every figure.",
+     "purposeAr": "متابعة المؤشرات المتفق عليها مقابل المستهدفات مع مصدر كل رقم.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "GENERAL_ACCOUNTANT",
+     "automationCeiling": "AUTOPILOT",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "kpi.targets"
+     ],
+     "deliverables": [
+      "KPI_SCORECARD"
+     ],
+     "kpiKeys": [
+      "grossMargin",
+      "netMargin",
+      "dso",
+      "currentRatio"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 48,
+     "slaHours": null,
+     "effectiveSlaHours": 48,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:08.475Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "office.boardReporting",
+     "departmentKey": "office",
+     "nameEn": "Board reporting",
+     "nameAr": "تقارير مجلس الإدارة",
+     "purposeEn": "Board packs with financials, KPIs, risks and decisions, approved before release.",
+     "purposeAr": "حزم لمجلس الإدارة تشمل القوائم والمؤشرات والمخاطر والقرارات، تُعتمد قبل الإصدار.",
+     "minimumPackage": "ENTERPRISE",
+     "ownerRoleKey": "VIRTUAL_CFO",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "periods.closedRecently",
+      "kpi.targets"
+     ],
+     "deliverables": [
+      "BOARD_PACK"
+     ],
+     "kpiKeys": [
+      "revenueGrowth",
+      "ebitdaMargin",
+      "cashRunway"
+     ],
+     "engagementTypeKey": "BOARD_PACK",
+     "defaultSlaHours": 120,
+     "slaHours": null,
+     "effectiveSlaHours": 120,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:08.631Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "office.riskRegister",
+     "departmentKey": "office",
+     "nameEn": "Financial risk register",
+     "nameAr": "سجل المخاطر المالية",
+     "purposeEn": "Identify, score and follow financial risks with owners and mitigations.",
+     "purposeAr": "تحديد المخاطر المالية وتقييمها ومتابعتها مع المسؤولين وخطط المعالجة.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "VIRTUAL_CFO",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "bank.glLinked",
+      "ar.subledgerTiesToControl"
+     ],
+     "deliverables": [
+      "RISK_REGISTER_REPORT"
+     ],
+     "kpiKeys": [
+      "cashRunway",
+      "currentRatio"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 120,
+     "slaHours": null,
+     "effectiveSlaHours": 120,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "office.decisionSupport",
+     "departmentKey": "office",
+     "nameEn": "Executive decision support",
+     "nameAr": "دعم القرارات التنفيذية",
+     "purposeEn": "Decision packs with baseline, scenarios, liquidity impact and stated limitations.",
+     "purposeAr": "حزم قرار تتضمن الوضع الأساسي والسيناريوهات وأثر السيولة والقيود المعلنة.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "VIRTUAL_CFO",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "bank.glLinked",
+      "budget.approved"
+     ],
+     "deliverables": [
+      "DECISION_PACK"
+     ],
+     "kpiKeys": [
+      "cashRunway",
+      "npv"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 96,
+     "slaHours": null,
+     "effectiveSlaHours": 96,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "office.financePolicies",
+     "departmentKey": "office",
+     "nameEn": "Finance policies & authority matrix",
+     "nameAr": "السياسات المالية ومصفوفة الصلاحيات",
+     "purposeEn": "Document finance policies, approval limits and segregation of duties.",
+     "purposeAr": "توثيق السياسات المالية وحدود الاعتماد والفصل بين المهام.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "VIRTUAL_CFO",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "company.identity",
+      "team.financeUsers"
+     ],
+     "deliverables": [
+      "POLICY_DOCUMENT"
+     ],
+     "kpiKeys": [
+      "slaAttainment"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 240,
+     "slaHours": null,
+     "effectiveSlaHours": 240,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "office.stakeholderReporting",
+     "departmentKey": "office",
+     "nameEn": "Lender & investor reporting",
+     "nameAr": "تقارير الممولين والمستثمرين",
+     "purposeEn": "Periodic reporting to lenders and investors, including covenant figures.",
+     "purposeAr": "تقارير دورية للممولين والمستثمرين بما فيها أرقام التعهدات.",
+     "minimumPackage": "ENTERPRISE",
+     "ownerRoleKey": "VIRTUAL_CFO",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "periods.closedRecently",
+      "treasury.facilities"
+     ],
+     "deliverables": [
+      "STAKEHOLDER_REPORT",
+      "FACILITY_COVENANT_REPORT"
+     ],
+     "kpiKeys": [
+      "dscr",
+      "debtToEquity"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 120,
+     "slaHours": null,
+     "effectiveSlaHours": 120,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    }
+   ]
+  },
+  {
+   "key": "accounting",
+   "nameEn": "Accounting & Controllership",
+   "nameAr": "المحاسبة والرقابة المالية",
+   "missionEn": "A complete, reconciled and closed ledger every period.",
+   "missionAr": "أستاذ عام مكتمل ومُسوّى ومقفل في كل فترة.",
+   "icon": "BookOpen",
+   "leadRoleKey": "FINANCIAL_CONTROLLER",
+   "automationArea": "ACCOUNTING",
+   "activeCount": 3,
+   "services": [
+    {
+     "key": "accounting.monthlyClose",
+     "departmentKey": "accounting",
+     "nameEn": "Month-end close",
+     "nameAr": "الإقفال الشهري",
+     "purposeEn": "Run the close checklist to a closed period with a documented close pack.",
+     "purposeAr": "تنفيذ قائمة الإقفال حتى إقفال الفترة مع حزمة إقفال موثّقة.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "FINANCIAL_CONTROLLER",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "periods.defined",
+      "gl.postedJournals",
+      "bank.glLinked",
+      "ar.subledgerTiesToControl",
+      "ap.subledgerTiesToControl",
+      "gl.balanced",
+      "integrity.openCritical"
+     ],
+     "deliverables": [
+      "CLOSE_PACK"
+     ],
+     "kpiKeys": [
+      "closeDays",
+      "adjustmentCount"
+     ],
+     "engagementTypeKey": "MONTHLY_CLOSE",
+     "defaultSlaHours": 120,
+     "slaHours": null,
+     "effectiveSlaHours": 120,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:08.734Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "accounting.reconciliations",
+     "departmentKey": "accounting",
+     "nameEn": "Bank & sub-ledger reconciliations",
+     "nameAr": "تسويات البنوك والدفاتر المساعدة",
+     "purposeEn": "Reconcile bank accounts and sub-ledgers to their control accounts.",
+     "purposeAr": "تسوية الحسابات البنكية والدفاتر المساعدة مع حساباتها الرقابية.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "GENERAL_ACCOUNTANT",
+     "automationCeiling": "AUTOPILOT",
+     "requiredInputs": [
+      "bank.glLinked",
+      "bank.reconciled",
+      "ar.subledgerTiesToControl",
+      "ap.subledgerTiesToControl"
+     ],
+     "deliverables": [
+      "RECONCILIATION_REPORT"
+     ],
+     "kpiKeys": [
+      "reconciliationCoverage"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 48,
+     "slaHours": null,
+     "effectiveSlaHours": 48,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:08.931Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "accounting.journalReview",
+     "departmentKey": "accounting",
+     "nameEn": "Journal review & adjustments",
+     "nameAr": "مراجعة القيود والتسويات",
+     "purposeEn": "Review journals for anomalies and propose accruals and corrections for approval.",
+     "purposeAr": "مراجعة القيود لاكتشاف الشذوذ واقتراح المستحقات والتصحيحات للاعتماد.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "FINANCIAL_CONTROLLER",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "coa.mappedRoles",
+      "gl.postingFlagsConsistent"
+     ],
+     "deliverables": [
+      "ADJUSTMENT_PROPOSAL"
+     ],
+     "kpiKeys": [
+      "adjustmentCount"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "accounting.financialStatements",
+     "departmentKey": "accounting",
+     "nameEn": "Management financial statements",
+     "nameAr": "القوائم المالية الإدارية",
+     "purposeEn": "Balance sheet, income statement and cash-flow statement from the posted ledger.",
+     "purposeAr": "قائمة المركز المالي والدخل والتدفقات النقدية من الأستاذ العام المُرحّل.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "FINANCIAL_CONTROLLER",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "gl.openingBalances",
+      "coa.mappedRoles",
+      "periods.defined",
+      "gl.balanced"
+     ],
+     "deliverables": [
+      "FINANCIAL_STATEMENTS"
+     ],
+     "kpiKeys": [
+      "netMargin",
+      "currentRatio"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:09.061Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "accounting.fixedAssets",
+     "departmentKey": "accounting",
+     "nameEn": "Fixed-asset accounting",
+     "nameAr": "محاسبة الأصول الثابتة",
+     "purposeEn": "Keep the asset register, depreciation and disposals tied to the ledger.",
+     "purposeAr": "إبقاء سجل الأصول والإهلاك والاستبعادات متطابقة مع الأستاذ العام.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "GENERAL_ACCOUNTANT",
+     "automationCeiling": "AUTOPILOT",
+     "requiredInputs": [
+      "fixedAssets.register",
+      "gl.postedJournals"
+     ],
+     "deliverables": [
+      "ASSET_SCHEDULE"
+     ],
+     "kpiKeys": [
+      "depreciationCharge"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "accounting.inventoryAccounting",
+     "departmentKey": "accounting",
+     "nameEn": "Inventory accounting",
+     "nameAr": "محاسبة المخزون",
+     "purposeEn": "Tie inventory valuation to the ledger and flag slow-moving stock.",
+     "purposeAr": "مطابقة تقييم المخزون مع الأستاذ العام والتنبيه إلى الأصناف بطيئة الحركة.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "GENERAL_ACCOUNTANT",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "inventory.valuationTiesToGl",
+      "gl.postedJournals"
+     ],
+     "deliverables": [
+      "INVENTORY_VALUATION_REPORT"
+     ],
+     "kpiKeys": [
+      "dio"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "accounting.consolidation",
+     "departmentKey": "accounting",
+     "nameEn": "Group consolidation",
+     "nameAr": "توحيد القوائم المالية للمجموعة",
+     "purposeEn": "Consolidate group entities with intercompany eliminations and FX translation.",
+     "purposeAr": "توحيد كيانات المجموعة مع استبعاد المعاملات البينية وترجمة العملات.",
+     "minimumPackage": "ENTERPRISE",
+     "ownerRoleKey": "FINANCIAL_CONTROLLER",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "group.entities",
+      "gl.postedJournals",
+      "fx.rates",
+      "periods.closedRecently"
+     ],
+     "deliverables": [
+      "CONSOLIDATION_PACK"
+     ],
+     "kpiKeys": [
+      "netMargin"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 168,
+     "slaHours": null,
+     "effectiveSlaHours": 168,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "accounting.auditReadiness",
+     "departmentKey": "accounting",
+     "nameEn": "Audit readiness",
+     "nameAr": "الجاهزية للمراجعة الخارجية",
+     "purposeEn": "Prepare the schedules and evidence an external auditor requests. CFO 360 issues no audit opinion.",
+     "purposeAr": "إعداد الجداول والأدلة التي يطلبها المراجع الخارجي. لا يصدر CFO 360 أي رأي مراجعة.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "FINANCIAL_CONTROLLER",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "periods.closedRecently",
+      "gl.postedJournals",
+      "bank.reconciled",
+      "fixedAssets.register"
+     ],
+     "deliverables": [
+      "AUDIT_PBC_PACK"
+     ],
+     "kpiKeys": [
+      "reconciliationCoverage"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 240,
+     "slaHours": null,
+     "effectiveSlaHours": 240,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    }
+   ]
+  },
+  {
+   "key": "treasury",
+   "nameEn": "Treasury & Working Capital",
+   "nameAr": "الخزينة ورأس المال العامل",
+   "missionEn": "Know the cash, protect liquidity and release working capital.",
+   "missionAr": "معرفة النقد وحماية السيولة وتحرير رأس المال العامل.",
+   "icon": "Landmark",
+   "leadRoleKey": "TREASURY_MANAGER",
+   "automationArea": "TREASURY",
+   "activeCount": 3,
+   "services": [
+    {
+     "key": "treasury.cashPosition",
+     "departmentKey": "treasury",
+     "nameEn": "Daily cash position",
+     "nameAr": "المركز النقدي اليومي",
+     "purposeEn": "Book cash by bank account from the ledger, with unlinked accounts flagged.",
+     "purposeAr": "النقد الدفتري لكل حساب بنكي من الأستاذ العام مع التنبيه إلى الحسابات غير المربوطة.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "GENERAL_ACCOUNTANT",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "bank.accounts",
+      "bank.glLinked",
+      "gl.postedJournals"
+     ],
+     "deliverables": [
+      "CASH_POSITION_REPORT"
+     ],
+     "kpiKeys": [
+      "cashRunway"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 24,
+     "slaHours": null,
+     "effectiveSlaHours": 24,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:09.161Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "treasury.cashForecast13w",
+     "departmentKey": "treasury",
+     "nameEn": "13-week cash forecast",
+     "nameAr": "تنبؤ النقد لثلاثة عشر أسبوعًا",
+     "purposeEn": "A weekly cash forecast built from open documents, payroll, tax and debt service.",
+     "purposeAr": "تنبؤ نقدي أسبوعي مبني على المستندات المفتوحة والرواتب والضرائب وخدمة الدين.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "TREASURY_MANAGER",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "bank.glLinked",
+      "ar.subledgerTiesToControl",
+      "ap.subledgerTiesToControl",
+      "payroll.runs",
+      "tax.vatReturnsFiled"
+     ],
+     "deliverables": [
+      "CASH_FORECAST"
+     ],
+     "kpiKeys": [
+      "cashRunway",
+      "forecastAccuracy"
+     ],
+     "engagementTypeKey": "CASH_FORECAST",
+     "defaultSlaHours": 48,
+     "slaHours": null,
+     "effectiveSlaHours": 48,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:09.295Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "treasury.collections",
+     "departmentKey": "treasury",
+     "nameEn": "Receivables & collections",
+     "nameAr": "الذمم المدينة والتحصيل",
+     "purposeEn": "Prioritised collection plans from ageing and customer history.",
+     "purposeAr": "خطط تحصيل مرتّبة حسب الأولوية من أعمار الديون وسجل العملاء.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "TREASURY_MANAGER",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "ar.subledgerTiesToControl",
+      "ar.collectionHistory",
+      "receipts.allocated",
+      "invoices.paidAmountConsistent"
+     ],
+     "deliverables": [
+      "COLLECTION_PLAN"
+     ],
+     "kpiKeys": [
+      "dso"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 48,
+     "slaHours": null,
+     "effectiveSlaHours": 48,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:09.409Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "treasury.supplierPayments",
+     "departmentKey": "treasury",
+     "nameEn": "Supplier payment planning",
+     "nameAr": "تخطيط مدفوعات الموردين",
+     "purposeEn": "Payment plan proposals within available cash; payments stop for approval.",
+     "purposeAr": "مقترحات خطط سداد ضمن النقد المتاح؛ تتوقف المدفوعات للاعتماد.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "TREASURY_MANAGER",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "ap.subledgerTiesToControl",
+      "bank.glLinked"
+     ],
+     "deliverables": [
+      "PAYMENT_PLAN_PROPOSAL"
+     ],
+     "kpiKeys": [
+      "dpo"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 48,
+     "slaHours": null,
+     "effectiveSlaHours": 48,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "treasury.workingCapital",
+     "departmentKey": "treasury",
+     "nameEn": "Working capital optimisation",
+     "nameAr": "تحسين رأس المال العامل",
+     "purposeEn": "Measure the cash conversion cycle and recommend where cash is trapped.",
+     "purposeAr": "قياس دورة التحويل النقدي والتوصية بمواضع احتجاز النقد.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "TREASURY_MANAGER",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "ar.subledgerTiesToControl",
+      "ap.subledgerTiesToControl",
+      "inventory.valuationTiesToGl",
+      "sales.history"
+     ],
+     "deliverables": [
+      "WORKING_CAPITAL_REPORT"
+     ],
+     "kpiKeys": [
+      "dso",
+      "dpo",
+      "dio",
+      "cashConversionCycle"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 120,
+     "slaHours": null,
+     "effectiveSlaHours": 120,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "treasury.bankRelationships",
+     "departmentKey": "treasury",
+     "nameEn": "Bank accounts & relationships",
+     "nameAr": "الحسابات والعلاقات البنكية",
+     "purposeEn": "Review bank accounts, mandates, fees and the GL link of every account.",
+     "purposeAr": "مراجعة الحسابات البنكية والتفويضات والرسوم وربط كل حساب بالأستاذ العام.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "TREASURY_MANAGER",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "bank.accounts",
+      "bank.glLinked"
+     ],
+     "deliverables": [
+      "BANKING_REVIEW"
+     ],
+     "kpiKeys": [
+      "reconciliationCoverage"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 120,
+     "slaHours": null,
+     "effectiveSlaHours": 120,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "treasury.debtFacilities",
+     "departmentKey": "treasury",
+     "nameEn": "Debt facilities & covenants",
+     "nameAr": "التسهيلات والتعهدات البنكية",
+     "purposeEn": "Track facilities, repayment schedules and covenant headroom.",
+     "purposeAr": "متابعة التسهيلات وجداول السداد والهامش المتاح في التعهدات.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "TREASURY_MANAGER",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "treasury.facilities",
+      "gl.postedJournals"
+     ],
+     "deliverables": [
+      "FACILITY_COVENANT_REPORT"
+     ],
+     "kpiKeys": [
+      "dscr",
+      "interestCover",
+      "debtToEquity"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 120,
+     "slaHours": null,
+     "effectiveSlaHours": 120,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "treasury.fxExposure",
+     "departmentKey": "treasury",
+     "nameEn": "FX exposure",
+     "nameAr": "التعرض لمخاطر أسعار الصرف",
+     "purposeEn": "Net foreign-currency exposure by currency from open balances and rates.",
+     "purposeAr": "صافي التعرض بالعملات الأجنبية لكل عملة من الأرصدة المفتوحة وأسعار الصرف.",
+     "minimumPackage": "ENTERPRISE",
+     "ownerRoleKey": "TREASURY_MANAGER",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "fx.rates",
+      "ar.subledgerTiesToControl",
+      "ap.subledgerTiesToControl",
+      "bank.accounts"
+     ],
+     "deliverables": [
+      "FX_EXPOSURE_REPORT"
+     ],
+     "kpiKeys": [
+      "fxExposure"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    }
+   ]
+  },
+  {
+   "key": "fpa",
+   "nameEn": "Financial Planning & Analysis",
+   "nameAr": "التخطيط والتحليل المالي",
+   "missionEn": "Plans people can steer by, and an honest view of where they stand.",
+   "missionAr": "خطط يُعتمد عليها في التوجيه، ورؤية صادقة لموقع المنشأة منها.",
+   "icon": "LineChart",
+   "leadRoleKey": "FPA_MANAGER",
+   "automationArea": "PLANNING",
+   "activeCount": 1,
+   "services": [
+    {
+     "key": "fpa.annualBudget",
+     "departmentKey": "fpa",
+     "nameEn": "Annual budget",
+     "nameAr": "الموازنة السنوية",
+     "purposeEn": "Build and approve the annual budget from drivers and history.",
+     "purposeAr": "إعداد الموازنة السنوية واعتمادها من المحركات والبيانات التاريخية.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "FPA_MANAGER",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "periods.defined",
+      "sales.history",
+      "payroll.runs"
+     ],
+     "deliverables": [
+      "BUDGET"
+     ],
+     "kpiKeys": [
+      "budgetVariance"
+     ],
+     "engagementTypeKey": "ANNUAL_BUDGET",
+     "defaultSlaHours": 480,
+     "slaHours": null,
+     "effectiveSlaHours": 480,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "fpa.rollingForecast",
+     "departmentKey": "fpa",
+     "nameEn": "Rolling forecast",
+     "nameAr": "التنبؤ المتجدد",
+     "purposeEn": "A monthly re-forecast kept separate from actuals, with forecast accuracy tracked.",
+     "purposeAr": "إعادة تنبؤ شهرية منفصلة عن الفعليات مع متابعة دقة التنبؤ.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "FPA_MANAGER",
+     "automationCeiling": "AUTOPILOT",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "budget.approved"
+     ],
+     "deliverables": [
+      "FORECAST_REPORT"
+     ],
+     "kpiKeys": [
+      "forecastAccuracy"
+     ],
+     "engagementTypeKey": "ROLLING_FORECAST",
+     "defaultSlaHours": 96,
+     "slaHours": null,
+     "effectiveSlaHours": 96,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "fpa.varianceAnalysis",
+     "departmentKey": "fpa",
+     "nameEn": "Budget vs actual analysis",
+     "nameAr": "تحليل الموازنة مقابل الفعلي",
+     "purposeEn": "Explain variances against budget by account, cost centre and project.",
+     "purposeAr": "تفسير الانحرافات عن الموازنة حسب الحساب ومركز التكلفة والمشروع.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "FPA_MANAGER",
+     "automationCeiling": "AUTOPILOT",
+     "requiredInputs": [
+      "budget.approved",
+      "gl.postedJournals",
+      "dimensions.tagging"
+     ],
+     "deliverables": [
+      "VARIANCE_REPORT"
+     ],
+     "kpiKeys": [
+      "budgetVariance"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:10.043Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "fpa.scenarioPlanning",
+     "departmentKey": "fpa",
+     "nameEn": "Scenario planning",
+     "nameAr": "تخطيط السيناريوهات",
+     "purposeEn": "Stress and sensitivity scenarios over the plan, with liquidity impact.",
+     "purposeAr": "سيناريوهات الضغط والحساسية على الخطة مع أثرها على السيولة.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "FPA_MANAGER",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "budget.approved",
+      "bank.glLinked"
+     ],
+     "deliverables": [
+      "SCENARIO_ANALYSIS"
+     ],
+     "kpiKeys": [
+      "cashRunway"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 120,
+     "slaHours": null,
+     "effectiveSlaHours": 120,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "fpa.headcountPlanning",
+     "departmentKey": "fpa",
+     "nameEn": "Headcount planning",
+     "nameAr": "تخطيط القوى العاملة",
+     "purposeEn": "Plan headcount and its full cost, including statutory contributions.",
+     "purposeAr": "تخطيط القوى العاملة وتكلفتها الكاملة بما فيها الاشتراكات النظامية.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "FPA_MANAGER",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "payroll.runs",
+      "budget.approved"
+     ],
+     "deliverables": [
+      "HEADCOUNT_PLAN"
+     ],
+     "kpiKeys": [
+      "headcountCost"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 168,
+     "slaHours": null,
+     "effectiveSlaHours": 168,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "fpa.managementReporting",
+     "departmentKey": "fpa",
+     "nameEn": "Monthly management accounts",
+     "nameAr": "الحسابات الإدارية الشهرية",
+     "purposeEn": "Monthly management accounts with commentary and period comparisons.",
+     "purposeAr": "حسابات إدارية شهرية مع التعليق والمقارنة بين الفترات.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "FPA_MANAGER",
+     "automationCeiling": "AUTOPILOT",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "periods.defined"
+     ],
+     "deliverables": [
+      "MANAGEMENT_ACCOUNTS"
+     ],
+     "kpiKeys": [
+      "grossMargin",
+      "netMargin",
+      "opexRatio"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "fpa.driverModels",
+     "departmentKey": "fpa",
+     "nameEn": "Driver-based models",
+     "nameAr": "النماذج المبنية على المحركات",
+     "purposeEn": "Models that tie volumes, prices and rates to the plan.",
+     "purposeAr": "نماذج تربط الكميات والأسعار والمعدلات بالخطة.",
+     "minimumPackage": "ENTERPRISE",
+     "ownerRoleKey": "FPA_MANAGER",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "sales.history",
+      "purchases.history",
+      "gl.postedJournals"
+     ],
+     "deliverables": [
+      "DRIVER_MODEL"
+     ],
+     "kpiKeys": [
+      "forecastAccuracy"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 240,
+     "slaHours": null,
+     "effectiveSlaHours": 240,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "fpa.strategicPlan",
+     "departmentKey": "fpa",
+     "nameEn": "Three-to-five-year plan",
+     "nameAr": "الخطة الاستراتيجية لثلاث إلى خمس سنوات",
+     "purposeEn": "A long-range financial plan linked to strategy and funding needs.",
+     "purposeAr": "خطة مالية طويلة الأجل مرتبطة بالاستراتيجية واحتياجات التمويل.",
+     "minimumPackage": "ENTERPRISE",
+     "ownerRoleKey": "VIRTUAL_CFO",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "budget.approved",
+      "treasury.facilities"
+     ],
+     "deliverables": [
+      "STRATEGIC_PLAN"
+     ],
+     "kpiKeys": [
+      "revenueGrowth",
+      "ebitdaMargin"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 480,
+     "slaHours": null,
+     "effectiveSlaHours": 480,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    }
+   ]
+  },
+  {
+   "key": "tax",
+   "nameEn": "Tax & Compliance Operations",
+   "nameAr": "العمليات الضريبية والالتزام",
+   "missionEn": "Returns prepared from the ledger, reviewed by four eyes, filed by authorised people.",
+   "missionAr": "إقرارات تُعدّ من الأستاذ العام، وتُراجع بأربع أعين، ويقدّمها أشخاص مخوّلون.",
+   "icon": "Receipt",
+   "leadRoleKey": "TAX_SPECIALIST",
+   "automationArea": "TAX",
+   "activeCount": 3,
+   "services": [
+    {
+     "key": "tax.vatCompliance",
+     "departmentKey": "tax",
+     "nameEn": "VAT return preparation",
+     "nameAr": "إعداد إقرار ضريبة القيمة المضافة",
+     "purposeEn": "Prepare the VAT return workpaper from the period ledger for review.",
+     "purposeAr": "إعداد ورقة عمل إقرار ضريبة القيمة المضافة من أستاذ الفترة للمراجعة.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "TAX_SPECIALIST",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "tax.registration",
+      "gl.postedJournals",
+      "sales.history",
+      "purchases.history"
+     ],
+     "deliverables": [
+      "TAX_RETURN_WORKPAPER"
+     ],
+     "kpiKeys": [
+      "filingTimeliness",
+      "vatRecoveryRate"
+     ],
+     "engagementTypeKey": "TAX_FILING_CYCLE",
+     "defaultSlaHours": 120,
+     "slaHours": null,
+     "effectiveSlaHours": 120,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:09.525Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "tax.vatReconciliation",
+     "departmentKey": "tax",
+     "nameEn": "VAT-to-ledger reconciliation",
+     "nameAr": "مطابقة الضريبة مع الأستاذ العام",
+     "purposeEn": "Reconcile returned VAT to the VAT control accounts.",
+     "purposeAr": "مطابقة الضريبة المُقرّة مع حسابات الضريبة الرقابية.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "TAX_SPECIALIST",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "tax.vatReturnsFiled",
+      "gl.postedJournals",
+      "coa.mappedRoles"
+     ],
+     "deliverables": [
+      "TAX_RECONCILIATION"
+     ],
+     "kpiKeys": [
+      "vatRecoveryRate"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "tax.zakatCompliance",
+     "departmentKey": "tax",
+     "nameEn": "Zakat computation support",
+     "nameAr": "دعم احتساب الزكاة",
+     "purposeEn": "Prepare the zakat base workpaper from the closed year for review.",
+     "purposeAr": "إعداد ورقة عمل الوعاء الزكوي من السنة المقفلة للمراجعة.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "TAX_SPECIALIST",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "tax.zakatBase",
+      "periods.closedRecently",
+      "gl.postedJournals"
+     ],
+     "deliverables": [
+      "TAX_RETURN_WORKPAPER"
+     ],
+     "kpiKeys": [
+      "effectiveTaxRate"
+     ],
+     "engagementTypeKey": "TAX_FILING_CYCLE",
+     "defaultSlaHours": 240,
+     "slaHours": null,
+     "effectiveSlaHours": 240,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:09.664Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "tax.withholdingTax",
+     "departmentKey": "tax",
+     "nameEn": "Withholding tax",
+     "nameAr": "ضريبة الاستقطاع",
+     "purposeEn": "Monthly withholding computation on non-resident payments for review.",
+     "purposeAr": "احتساب الاستقطاع الشهري على مدفوعات غير المقيمين للمراجعة.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "TAX_SPECIALIST",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "tax.withholding",
+      "ap.subledgerTiesToControl"
+     ],
+     "deliverables": [
+      "TAX_RETURN_WORKPAPER"
+     ],
+     "kpiKeys": [
+      "filingTimeliness"
+     ],
+     "engagementTypeKey": "TAX_FILING_CYCLE",
+     "defaultSlaHours": 96,
+     "slaHours": null,
+     "effectiveSlaHours": 96,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "tax.eInvoicing",
+     "departmentKey": "tax",
+     "nameEn": "E-invoicing compliance status",
+     "nameAr": "حالة الالتزام بالفوترة الإلكترونية",
+     "purposeEn": "Monitor e-invoice clearance and reporting status and rejections.",
+     "purposeAr": "متابعة حالة اعتماد الفواتير الإلكترونية والإبلاغ عنها وحالات الرفض.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "TAX_SPECIALIST",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "tax.eInvoicing",
+      "sales.history"
+     ],
+     "deliverables": [
+      "COMPLIANCE_STATUS_REPORT"
+     ],
+     "kpiKeys": [
+      "filingTimeliness"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 24,
+     "slaHours": null,
+     "effectiveSlaHours": 24,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:09.782Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "tax.taxCalendar",
+     "departmentKey": "tax",
+     "nameEn": "Tax calendar",
+     "nameAr": "التقويم الضريبي",
+     "purposeEn": "Filing deadlines per registration and jurisdiction, with reminders.",
+     "purposeAr": "مواعيد الإقرارات لكل تسجيل وجهة اختصاص مع التذكيرات.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "TAX_SPECIALIST",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "tax.registration",
+      "company.fiscalYear"
+     ],
+     "deliverables": [
+      "TAX_CALENDAR"
+     ],
+     "kpiKeys": [
+      "filingTimeliness"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 24,
+     "slaHours": null,
+     "effectiveSlaHours": 24,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "tax.corporateIncomeTax",
+     "departmentKey": "tax",
+     "nameEn": "Corporate income tax support",
+     "nameAr": "دعم ضريبة دخل الشركات",
+     "purposeEn": "Prepare income-tax workpapers where the country pack requires them (rules stay under review until verified).",
+     "purposeAr": "إعداد أوراق عمل ضريبة الدخل حيث تتطلبها حزمة الدولة (تبقى القواعد قيد المراجعة حتى التحقق منها).",
+     "minimumPackage": "ENTERPRISE",
+     "ownerRoleKey": "TAX_SPECIALIST",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "tax.registration",
+      "periods.closedRecently",
+      "gl.postedJournals"
+     ],
+     "deliverables": [
+      "TAX_RETURN_WORKPAPER"
+     ],
+     "kpiKeys": [
+      "effectiveTaxRate"
+     ],
+     "engagementTypeKey": "TAX_FILING_CYCLE",
+     "defaultSlaHours": 240,
+     "slaHours": null,
+     "effectiveSlaHours": 240,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "tax.authorityCorrespondence",
+     "departmentKey": "tax",
+     "nameEn": "Tax authority queries support",
+     "nameAr": "دعم استفسارات الجهة الضريبية",
+     "purposeEn": "Assemble evidence packs for authority queries and audits; responses are made by authorised people.",
+     "purposeAr": "تجميع حزم الأدلة لاستفسارات الجهة الضريبية وفحوصها؛ يردّ الأشخاص المخوّلون.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "TAX_SPECIALIST",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "tax.vatReturnsFiled",
+      "gl.postedJournals",
+      "contracts.register"
+     ],
+     "deliverables": [
+      "AUTHORITY_RESPONSE_PACK"
+     ],
+     "kpiKeys": [
+      "filingTimeliness"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 120,
+     "slaHours": null,
+     "effectiveSlaHours": 120,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    }
+   ]
+  },
+  {
+   "key": "cost",
+   "nameEn": "Cost & Profitability Advisory",
+   "nameAr": "استشارات التكاليف والربحية",
+   "missionEn": "Where the company makes and loses money, measured from real records.",
+   "missionAr": "أين تربح المنشأة وأين تخسر، مقيسًا من السجلات الفعلية.",
+   "icon": "PieChart",
+   "leadRoleKey": "COST_ANALYST",
+   "automationArea": "COST",
+   "activeCount": 1,
+   "services": [
+    {
+     "key": "cost.productProfitability",
+     "departmentKey": "cost",
+     "nameEn": "Product profitability",
+     "nameAr": "ربحية المنتجات",
+     "purposeEn": "Margin by product from sales and cost of goods sold.",
+     "purposeAr": "الهامش لكل منتج من المبيعات وتكلفة البضاعة المباعة.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "COST_ANALYST",
+     "automationCeiling": "AUTOPILOT",
+     "requiredInputs": [
+      "sales.history",
+      "inventory.valuationTiesToGl"
+     ],
+     "deliverables": [
+      "PROFITABILITY_REPORT"
+     ],
+     "kpiKeys": [
+      "grossMargin",
+      "contributionMargin"
+     ],
+     "engagementTypeKey": "PROFITABILITY_REVIEW",
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "cost.customerProfitability",
+     "departmentKey": "cost",
+     "nameEn": "Customer profitability",
+     "nameAr": "ربحية العملاء",
+     "purposeEn": "Margin and cost-to-serve by customer.",
+     "purposeAr": "الهامش وتكلفة الخدمة لكل عميل.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "COST_ANALYST",
+     "automationCeiling": "AUTOPILOT",
+     "requiredInputs": [
+      "sales.history",
+      "ar.subledgerTiesToControl"
+     ],
+     "deliverables": [
+      "PROFITABILITY_REPORT"
+     ],
+     "kpiKeys": [
+      "grossMargin",
+      "dso"
+     ],
+     "engagementTypeKey": "PROFITABILITY_REVIEW",
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "cost.branchProfitability",
+     "departmentKey": "cost",
+     "nameEn": "Branch profitability",
+     "nameAr": "ربحية الفروع",
+     "purposeEn": "Contribution by branch or cost centre, with allocation basis shown.",
+     "purposeAr": "المساهمة لكل فرع أو مركز تكلفة مع إظهار أساس التوزيع.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "COST_ANALYST",
+     "automationCeiling": "AUTOPILOT",
+     "requiredInputs": [
+      "dimensions.tagging",
+      "gl.postedJournals"
+     ],
+     "deliverables": [
+      "PROFITABILITY_REPORT"
+     ],
+     "kpiKeys": [
+      "contributionMargin",
+      "opexRatio"
+     ],
+     "engagementTypeKey": "PROFITABILITY_REVIEW",
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "cost.projectProfitability",
+     "departmentKey": "cost",
+     "nameEn": "Project profitability",
+     "nameAr": "ربحية المشاريع",
+     "purposeEn": "Project margin, earned value and cost to complete from project records.",
+     "purposeAr": "هامش المشروع والقيمة المكتسبة والتكلفة حتى الإنجاز من سجلات المشاريع.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "COST_ANALYST",
+     "automationCeiling": "AUTOPILOT",
+     "requiredInputs": [
+      "projects.active",
+      "gl.postedJournals"
+     ],
+     "deliverables": [
+      "PROFITABILITY_REPORT"
+     ],
+     "kpiKeys": [
+      "grossMargin",
+      "costVariance"
+     ],
+     "engagementTypeKey": "PROFITABILITY_REVIEW",
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "ACTIVE",
+     "activatedAt": "2026-10-15T00:55:09.894Z",
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "cost.manufacturingVariances",
+     "departmentKey": "cost",
+     "nameEn": "Manufacturing variances",
+     "nameAr": "انحرافات التصنيع",
+     "purposeEn": "Material, labour and overhead variances against standard cost.",
+     "purposeAr": "انحرافات المواد والعمالة والتكاليف غير المباشرة مقابل التكلفة المعيارية.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "COST_ANALYST",
+     "automationCeiling": "AUTOPILOT",
+     "requiredInputs": [
+      "manufacturing.workOrders",
+      "costing.standardCosts"
+     ],
+     "deliverables": [
+      "VARIANCE_ANALYSIS"
+     ],
+     "kpiKeys": [
+      "costVariance"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "cost.expenseAnalysis",
+     "departmentKey": "cost",
+     "nameEn": "Expense analysis",
+     "nameAr": "تحليل المصروفات",
+     "purposeEn": "Trend and outlier analysis of operating expenses.",
+     "purposeAr": "تحليل الاتجاهات والقيم الشاذة في المصروفات التشغيلية.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "COST_ANALYST",
+     "automationCeiling": "AUTOPILOT",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "coa.mappedRoles"
+     ],
+     "deliverables": [
+      "EXPENSE_REPORT"
+     ],
+     "kpiKeys": [
+      "opexRatio"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 72,
+     "slaHours": null,
+     "effectiveSlaHours": 72,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "cost.pricingAdvisory",
+     "departmentKey": "cost",
+     "nameEn": "Pricing advisory",
+     "nameAr": "استشارات التسعير",
+     "purposeEn": "Price-volume-margin studies; prices are changed only by people in the ERP.",
+     "purposeAr": "دراسات السعر والكمية والهامش؛ لا تُغيّر الأسعار إلا بواسطة الأشخاص في النظام.",
+     "minimumPackage": "ENTERPRISE",
+     "ownerRoleKey": "COST_ANALYST",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "sales.history",
+      "inventory.valuationTiesToGl"
+     ],
+     "deliverables": [
+      "PRICING_STUDY"
+     ],
+     "kpiKeys": [
+      "grossMargin"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 168,
+     "slaHours": null,
+     "effectiveSlaHours": 168,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "cost.costReduction",
+     "departmentKey": "cost",
+     "nameEn": "Cost reduction programme",
+     "nameAr": "برنامج خفض التكاليف",
+     "purposeEn": "Quantified cost-reduction opportunities with owners and tracking.",
+     "purposeAr": "فرص خفض تكاليف محددة القيمة مع مسؤولين ومتابعة.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "COST_ANALYST",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "purchases.history"
+     ],
+     "deliverables": [
+      "COST_REDUCTION_PLAN"
+     ],
+     "kpiKeys": [
+      "opexRatio",
+      "costVariance"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 240,
+     "slaHours": null,
+     "effectiveSlaHours": 240,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    }
+   ]
+  },
+  {
+   "key": "corpfin",
+   "nameEn": "Corporate Finance & Investment",
+   "nameAr": "تمويل الشركات والاستثمار",
+   "missionEn": "Capital decisions made on transparent, reproducible calculations.",
+   "missionAr": "قرارات رأسمالية مبنية على حسابات شفافة قابلة لإعادة الإنتاج.",
+   "icon": "TrendingUp",
+   "leadRoleKey": "CORPORATE_FINANCE_ANALYST",
+   "automationArea": "CORPFIN",
+   "activeCount": 0,
+   "services": [
+    {
+     "key": "corpfin.capexAppraisal",
+     "departmentKey": "corpfin",
+     "nameEn": "Capex appraisal",
+     "nameAr": "تقييم النفقات الرأسمالية",
+     "purposeEn": "NPV, IRR and payback for capital expenditure requests.",
+     "purposeAr": "صافي القيمة الحالية ومعدل العائد الداخلي وفترة الاسترداد لطلبات الإنفاق الرأسمالي.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "CORPORATE_FINANCE_ANALYST",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "fixedAssets.register",
+      "gl.postedJournals"
+     ],
+     "deliverables": [
+      "INVESTMENT_CASE"
+     ],
+     "kpiKeys": [
+      "npv",
+      "irr",
+      "paybackPeriod"
+     ],
+     "engagementTypeKey": "INVESTMENT_APPRAISAL",
+     "defaultSlaHours": 120,
+     "slaHours": null,
+     "effectiveSlaHours": 120,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "corpfin.investmentCases",
+     "departmentKey": "corpfin",
+     "nameEn": "Expansion & acquisition cases",
+     "nameAr": "حالات التوسع والاستحواذ",
+     "purposeEn": "Investment cases for expansion and acquisitions with stated assumptions.",
+     "purposeAr": "حالات استثمار للتوسع والاستحواذ مع افتراضات معلنة.",
+     "minimumPackage": "ENTERPRISE",
+     "ownerRoleKey": "CORPORATE_FINANCE_ANALYST",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "budget.approved"
+     ],
+     "deliverables": [
+      "INVESTMENT_CASE",
+      "DECISION_PACK"
+     ],
+     "kpiKeys": [
+      "npv",
+      "irr"
+     ],
+     "engagementTypeKey": "INVESTMENT_APPRAISAL",
+     "defaultSlaHours": 240,
+     "slaHours": null,
+     "effectiveSlaHours": 240,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "corpfin.leaseVsBuy",
+     "departmentKey": "corpfin",
+     "nameEn": "Lease vs buy",
+     "nameAr": "الاستئجار مقابل الشراء",
+     "purposeEn": "Compare leasing and buying an asset on a present-value basis.",
+     "purposeAr": "مقارنة استئجار الأصل بشرائه على أساس القيمة الحالية.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "CORPORATE_FINANCE_ANALYST",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "fixedAssets.register",
+      "treasury.facilities"
+     ],
+     "deliverables": [
+      "INVESTMENT_CASE"
+     ],
+     "kpiKeys": [
+      "npv"
+     ],
+     "engagementTypeKey": "INVESTMENT_APPRAISAL",
+     "defaultSlaHours": 96,
+     "slaHours": null,
+     "effectiveSlaHours": 96,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "corpfin.financingStructure",
+     "departmentKey": "corpfin",
+     "nameEn": "Financing structure",
+     "nameAr": "هيكل التمويل",
+     "purposeEn": "Compare debt, Islamic financing and equity options against capacity and covenants.",
+     "purposeAr": "مقارنة خيارات الدين والتمويل الإسلامي وحقوق الملكية مقابل الطاقة والتعهدات.",
+     "minimumPackage": "ENTERPRISE",
+     "ownerRoleKey": "CORPORATE_FINANCE_ANALYST",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "treasury.facilities",
+      "gl.postedJournals",
+      "bank.glLinked"
+     ],
+     "deliverables": [
+      "FINANCING_PROPOSAL"
+     ],
+     "kpiKeys": [
+      "dscr",
+      "debtToEquity",
+      "interestCover"
+     ],
+     "engagementTypeKey": "FINANCING_ADVISORY",
+     "defaultSlaHours": 240,
+     "slaHours": null,
+     "effectiveSlaHours": 240,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "corpfin.valuation",
+     "departmentKey": "corpfin",
+     "nameEn": "Business valuation support",
+     "nameAr": "دعم تقييم المنشأة",
+     "purposeEn": "Indicative valuation workpapers; not a certified valuation.",
+     "purposeAr": "أوراق عمل تقييم استرشادية؛ ليست تقييمًا معتمدًا.",
+     "minimumPackage": "ENTERPRISE",
+     "ownerRoleKey": "CORPORATE_FINANCE_ANALYST",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "periods.closedRecently",
+      "gl.postedJournals",
+      "budget.approved"
+     ],
+     "deliverables": [
+      "VALUATION_REPORT"
+     ],
+     "kpiKeys": [
+      "ebitdaMargin",
+      "npv"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 480,
+     "slaHours": null,
+     "effectiveSlaHours": 480,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "corpfin.businessPlan",
+     "departmentKey": "corpfin",
+     "nameEn": "Lender & investor business plan",
+     "nameAr": "خطة العمل للممولين والمستثمرين",
+     "purposeEn": "A financed business plan with projections clearly marked as forecasts.",
+     "purposeAr": "خطة عمل ممولة مع توقعات موسومة بوضوح على أنها تنبؤات.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "CORPORATE_FINANCE_ANALYST",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "budget.approved",
+      "company.identity"
+     ],
+     "deliverables": [
+      "BUSINESS_PLAN"
+     ],
+     "kpiKeys": [
+      "revenueGrowth",
+      "dscr"
+     ],
+     "engagementTypeKey": "FINANCING_ADVISORY",
+     "defaultSlaHours": 480,
+     "slaHours": null,
+     "effectiveSlaHours": 480,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "corpfin.dueDiligence",
+     "departmentKey": "corpfin",
+     "nameEn": "Financial due-diligence pack",
+     "nameAr": "حزمة الفحص المالي النافي للجهالة",
+     "purposeEn": "Assemble the financial information a buyer or investor requests.",
+     "purposeAr": "تجميع المعلومات المالية التي يطلبها المشتري أو المستثمر.",
+     "minimumPackage": "ENTERPRISE",
+     "ownerRoleKey": "CORPORATE_FINANCE_ANALYST",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "periods.closedRecently",
+      "contracts.register",
+      "gl.postedJournals"
+     ],
+     "deliverables": [
+      "DUE_DILIGENCE_PACK"
+     ],
+     "kpiKeys": [
+      "ebitdaMargin"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 480,
+     "slaHours": null,
+     "effectiveSlaHours": 480,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "corpfin.capitalAllocation",
+     "departmentKey": "corpfin",
+     "nameEn": "Capital allocation review",
+     "nameAr": "مراجعة تخصيص رأس المال",
+     "purposeEn": "Rank competing investments against return and liquidity constraints.",
+     "purposeAr": "ترتيب الاستثمارات المتنافسة حسب العائد وقيود السيولة.",
+     "minimumPackage": "ENTERPRISE",
+     "ownerRoleKey": "VIRTUAL_CFO",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "budget.approved",
+      "bank.glLinked"
+     ],
+     "deliverables": [
+      "CAPITAL_ALLOCATION_REVIEW"
+     ],
+     "kpiKeys": [
+      "irr",
+      "cashRunway"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 240,
+     "slaHours": null,
+     "effectiveSlaHours": 240,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    }
+   ]
+  },
+  {
+   "key": "transformation",
+   "nameEn": "Finance Transformation",
+   "nameAr": "التحول المالي",
+   "missionEn": "Data, processes and controls that let the rest of the office work.",
+   "missionAr": "بيانات وإجراءات وضوابط تمكّن بقية المكتب من العمل.",
+   "icon": "Workflow",
+   "leadRoleKey": "FINANCE_SYSTEMS_LEAD",
+   "automationArea": "TRANSFORMATION",
+   "activeCount": 0,
+   "services": [
+    {
+     "key": "transformation.financeDiagnostic",
+     "departmentKey": "transformation",
+     "nameEn": "Finance function diagnostic",
+     "nameAr": "تشخيص الوظيفة المالية",
+     "purposeEn": "Assess data, ledger integrity, processes and team against good practice.",
+     "purposeAr": "تقييم البيانات وسلامة الأستاذ العام والإجراءات والفريق مقارنة بالممارسات الجيدة.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "FINANCE_SYSTEMS_LEAD",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "company.identity",
+      "gl.postedJournals",
+      "periods.defined",
+      "team.financeUsers"
+     ],
+     "deliverables": [
+      "DIAGNOSTIC_REPORT"
+     ],
+     "kpiKeys": [
+      "dataReadinessScore"
+     ],
+     "engagementTypeKey": "FINANCE_DIAGNOSTIC",
+     "defaultSlaHours": 240,
+     "slaHours": null,
+     "effectiveSlaHours": 240,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "transformation.dataReadiness",
+     "departmentKey": "transformation",
+     "nameEn": "Data readiness",
+     "nameAr": "جاهزية البيانات",
+     "purposeEn": "Verdict per data requirement and the remediation steps to reach VERIFIED.",
+     "purposeAr": "حكم لكل متطلب بيانات وخطوات المعالجة للوصول إلى حالة «متحقق».",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "FINANCE_SYSTEMS_LEAD",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "company.identity",
+      "company.currency",
+      "company.fiscalYear"
+     ],
+     "deliverables": [
+      "READINESS_REPORT"
+     ],
+     "kpiKeys": [
+      "dataReadinessScore"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 24,
+     "slaHours": null,
+     "effectiveSlaHours": 24,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "transformation.chartOfAccountsDesign",
+     "departmentKey": "transformation",
+     "nameEn": "Chart of accounts design",
+     "nameAr": "تصميم دليل الحسابات",
+     "purposeEn": "Review and redesign the chart and its account-role mappings.",
+     "purposeAr": "مراجعة دليل الحسابات وربطه بالأدوار المحاسبية وإعادة تصميمه.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "FINANCE_SYSTEMS_LEAD",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "coa.mappedRoles",
+      "gl.postedJournals"
+     ],
+     "deliverables": [
+      "COA_DESIGN"
+     ],
+     "kpiKeys": [
+      "dataReadinessScore"
+     ],
+     "engagementTypeKey": "TRANSFORMATION_PROJECT",
+     "defaultSlaHours": 168,
+     "slaHours": null,
+     "effectiveSlaHours": 168,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "transformation.processDesign",
+     "departmentKey": "transformation",
+     "nameEn": "Finance process design",
+     "nameAr": "تصميم الإجراءات المالية",
+     "purposeEn": "Procure-to-pay, order-to-cash and record-to-report process maps.",
+     "purposeAr": "خرائط إجراءات الشراء حتى السداد والبيع حتى التحصيل والتسجيل حتى التقرير.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "FINANCE_SYSTEMS_LEAD",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "team.financeUsers",
+      "purchases.history",
+      "sales.history"
+     ],
+     "deliverables": [
+      "PROCESS_MAP"
+     ],
+     "kpiKeys": [
+      "automationRate"
+     ],
+     "engagementTypeKey": "TRANSFORMATION_PROJECT",
+     "defaultSlaHours": 240,
+     "slaHours": null,
+     "effectiveSlaHours": 240,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "transformation.automationRoadmap",
+     "departmentKey": "transformation",
+     "nameEn": "Automation roadmap",
+     "nameAr": "خارطة طريق الأتمتة",
+     "purposeEn": "Which steps to automate, at which level, in which order.",
+     "purposeAr": "أي الخطوات تُؤتمت، وبأي مستوى، وبأي ترتيب.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "FINANCE_SYSTEMS_LEAD",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "gl.postedJournals",
+      "team.financeUsers"
+     ],
+     "deliverables": [
+      "AUTOMATION_ROADMAP"
+     ],
+     "kpiKeys": [
+      "automationRate"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 168,
+     "slaHours": null,
+     "effectiveSlaHours": 168,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "transformation.controlsFramework",
+     "departmentKey": "transformation",
+     "nameEn": "Internal controls & segregation of duties",
+     "nameAr": "الضوابط الداخلية والفصل بين المهام",
+     "purposeEn": "A controls matrix and SoD review over finance roles and approvals.",
+     "purposeAr": "مصفوفة ضوابط ومراجعة للفصل بين المهام على الأدوار والاعتمادات المالية.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "FINANCE_SYSTEMS_LEAD",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "team.financeUsers",
+      "company.identity"
+     ],
+     "deliverables": [
+      "CONTROLS_MATRIX"
+     ],
+     "kpiKeys": [
+      "slaAttainment"
+     ],
+     "engagementTypeKey": "TRANSFORMATION_PROJECT",
+     "defaultSlaHours": 240,
+     "slaHours": null,
+     "effectiveSlaHours": 240,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "transformation.reportingDesign",
+     "departmentKey": "transformation",
+     "nameEn": "Reporting & dashboard design",
+     "nameAr": "تصميم التقارير ولوحات المتابعة",
+     "purposeEn": "Design management reports and dashboards over the ledger dimensions.",
+     "purposeAr": "تصميم التقارير الإدارية ولوحات المتابعة على أبعاد الأستاذ العام.",
+     "minimumPackage": "MANAGED",
+     "ownerRoleKey": "FINANCE_SYSTEMS_LEAD",
+     "automationCeiling": "ASSISTED",
+     "requiredInputs": [
+      "coa.mappedRoles",
+      "dimensions.tagging"
+     ],
+     "deliverables": [
+      "REPORTING_DESIGN"
+     ],
+     "kpiKeys": [
+      "automationRate"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 168,
+     "slaHours": null,
+     "effectiveSlaHours": 168,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    },
+    {
+     "key": "transformation.systemAdoption",
+     "departmentKey": "transformation",
+     "nameEn": "ERP adoption & training",
+     "nameAr": "تبنّي النظام والتدريب",
+     "purposeEn": "Training plans and adoption checks for finance users.",
+     "purposeAr": "خطط التدريب وفحوص التبنّي لمستخدمي الإدارة المالية.",
+     "minimumPackage": "DIGITAL",
+     "ownerRoleKey": "FINANCE_SYSTEMS_LEAD",
+     "automationCeiling": "RECOMMEND",
+     "requiredInputs": [
+      "team.financeUsers"
+     ],
+     "deliverables": [
+      "TRAINING_PLAN"
+     ],
+     "kpiKeys": [
+      "automationRate"
+     ],
+     "engagementTypeKey": null,
+     "defaultSlaHours": 168,
+     "slaHours": null,
+     "effectiveSlaHours": 168,
+     "status": "NOT_ACTIVATED",
+     "activatedAt": null,
+     "endedAt": null,
+     "allowedByPackage": true
+    }
+   ]
+  }
+ ]
+}

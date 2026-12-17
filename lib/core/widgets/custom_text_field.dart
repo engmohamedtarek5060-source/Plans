@@ -69,6 +69,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
     super.dispose();
   }
 
+  bool get _isPicker => widget.readOnly && widget.onTap != null;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -102,7 +104,17 @@ class _CustomTextFieldState extends State<CustomTextField> {
             onChanged: widget.onChanged,
             maxLines: widget.maxLines,
             readOnly: widget.readOnly,
-            onTap: widget.onTap,
+            // A read-only field with a tap action is a picker (date, product,
+            // warehouse): it opens a sheet rather than taking text, so it
+            // drops focus and never shows a text selection when the sheet
+            // closes and hands focus back.
+            enableInteractiveSelection: !_isPicker,
+            onTap: _isPicker
+                ? () {
+                    _focusNode.unfocus();
+                    widget.onTap!();
+                  }
+                : widget.onTap,
             autofocus: widget.autofocus,
             textInputAction: widget.textInputAction,
             onFieldSubmitted: widget.onFieldSubmitted,

@@ -1,3 +1,4 @@
+import 'package:saudiaaaa/core/access/document_state.dart';
 import 'package:saudiaaaa/core/utils/json_parse.dart';
 import 'package:saudiaaaa/features/sales/data/models/invoice_model.dart';
 import 'package:saudiaaaa/features/sales/domain/entities/invoice_detail.dart';
@@ -43,7 +44,25 @@ class InvoiceDetailModel {
       paidAmount: paid,
       notes: asStringOrNull(json['notes']),
       lines: asMapList(json['lines']).map(_line).toList(),
+      rawId: asInt(json['id']),
+      customerId: json['customerId'] == null ? null : asInt(json['customerId']),
+      documentState: DocumentState.fromApi(rawStatus),
+      createdByUserId: _userId(json, 'createdBy'),
+      submittedByUserId: _userId(json, 'submittedBy'),
+      branchId: json['branchId'] == null ? null : asInt(json['branchId']),
+      reversalOfId:
+          json['reversalOfId'] == null ? null : asInt(json['reversalOfId']),
     );
+  }
+
+  /// `createdById: 7`, `createdBy: 7` or `createdBy: {id: 7}` → `"7"`.
+  /// Kept as a String to compare with `AuthUser.id`.
+  static String? _userId(Map<String, dynamic> json, String field) {
+    final direct = json['${field}Id'] ?? json['${field}UserId'];
+    if (direct != null) return asStringOrNull(direct);
+    final value = json[field];
+    if (value is Map) return asStringOrNull(value['id']);
+    return asStringOrNull(value);
   }
 
   static InvoiceLine _line(Map<String, dynamic> json) {
@@ -59,6 +78,10 @@ class InvoiceDetailModel {
       unitPrice: asDouble(json['unitPrice']),
       vatAmount: asDouble(json['vatAmount']),
       total: asDouble(json['total']),
+      productId: json['productId'] == null
+          ? (product.isEmpty ? null : asInt(product['id']))
+          : asInt(json['productId']),
+      discount: asDouble(json['discount']),
     );
   }
 }

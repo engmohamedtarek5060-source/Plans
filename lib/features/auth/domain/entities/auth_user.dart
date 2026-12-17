@@ -1,5 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:saudiaaaa/features/auth/domain/entities/account_role.dart';
+import 'package:saudiaaaa/features/auth/domain/entities/auth_access.dart';
+
+export 'package:saudiaaaa/features/auth/domain/entities/auth_access.dart';
 
 /// The company (tenant) the signed-in user belongs to.
 class AuthCompany extends Equatable {
@@ -27,6 +30,7 @@ class AuthUser extends Equatable {
     required this.fullNameAr,
     required this.role,
     this.company,
+    this.access = AuthAccess.none,
   });
 
   final String id;
@@ -43,6 +47,11 @@ class AuthUser extends Equatable {
 
   final AuthCompany? company;
 
+  /// Detailed access facts (owner flag, fine-grained permissions, branches,
+  /// approval limit). Defaults to [AuthAccess.none] when the backend sends
+  /// none, so the role-based policy applies.
+  final AuthAccess access;
+
   /// [role] parsed into the backend's role enum.
   ///
   /// Authoritative for routing after sign-in: the local `UserRole` is only a
@@ -50,5 +59,6 @@ class AuthUser extends Equatable {
   AccountRole get accountRole => AccountRole.fromApi(role);
 
   @override
-  List<Object?> get props => [id, email, fullName, fullNameAr, role, company];
+  List<Object?> get props =>
+      [id, email, fullName, fullNameAr, role, company, access];
 }

@@ -1,0 +1,40 @@
+{
+ "evaluatedAt": "2026-10-29T15:37:01.693Z",
+ "currency": "SAR",
+ "items": [
+  {
+   "id": "CFO-ACCOUNTS_PAYABLE-02",
+   "area": "accounts_payable",
+   "areaLabel": {
+    "en": "Accounts payable",
+    "ar": "الذمم الدائنة"
+   },
+   "title": "AP control account equals supplier subledger.",
+   "titleAr": "حساب الذمم الدائنة الرقابي يساوي الأستاذ المساعد للموردين.",
+   "statement": "Live check (readiness ap.subledgerTiesToControl): the AP control account, under both posting definitions, equals the open supplier documents.",
+   "statementAr": "فحص مباشر (جاهزية مطابقة الذمم الدائنة): الحساب الرقابي للذمم الدائنة، وفق تعريفي الترحيل، يساوي مستندات الموردين المفتوحة.",
+   "mode": "LIVE_CHECK",
+   "severity": "CRITICAL",
+   "enforcement": [
+    {
+     "path": "backend/src/modules/cfo360/readiness/requirements.ts",
+     "line": 317,
+     "note": "Readiness requirement the check reuses"
+    }
+   ],
+   "policy": null,
+   "gap": null,
+   "evaluation": {
+    "verdict": "FAIL",
+    "reason": "The payables subledger is out of balance with control account 2110 by -5400.00 (open documents 2497380.50).",
+    "reasonAr": "الأستاذ المساعد للذمم الدائنة لا يطابق الحساب الرقابي 2110 بفرق -5400.00 (المستندات المفتوحة 2497380.50).",
+    "exposure": "5400.00",
+    "count": null,
+    "sourceRefs": [],
+    "basis": [
+     "readiness:ap.subledgerTiesToControl"
+    ]
+   }
+  }
+ ]
+}

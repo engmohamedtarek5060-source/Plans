@@ -155,15 +155,18 @@ class _CustomPrimaryButtonState extends State<CustomPrimaryButton>
                           ),
                           const SizedBox(width: AppSpacing.xs),
                         ],
-                        Text(
-                          widget.label,
-                          style: TextStyle(
-                            color: colors.foreground,
-                            fontWeight: FontWeight.w600,
-                            fontSize: _fontSize(),
-                            letterSpacing: 0.2,
-                          ),
-                        ),
+                        // A full-width button shrinks a long label to fit
+                        // a narrow phone (two buttons side by side) rather
+                        // than overflowing; a hugging one keeps its size.
+                        if (widget.isExpanded)
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: _label(colors),
+                            ),
+                          )
+                        else
+                          _label(colors),
                       ],
                     ),
             ),
@@ -176,6 +179,17 @@ class _CustomPrimaryButtonState extends State<CustomPrimaryButton>
         ? SizedBox(width: double.infinity, child: child)
         : child;
   }
+
+  Widget _label(_ButtonColors colors) => Text(
+        widget.label,
+        maxLines: 1,
+        style: TextStyle(
+          color: colors.foreground,
+          fontWeight: FontWeight.w600,
+          fontSize: _fontSize(),
+          letterSpacing: 0.2,
+        ),
+      );
 
   _ButtonColors _resolveColors(BuildContext context) {
     final isDark = context.isDarkMode;

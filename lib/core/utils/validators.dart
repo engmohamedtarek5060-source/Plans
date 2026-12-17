@@ -1,5 +1,6 @@
 import 'package:saudiaaaa/core/constants/app_strings.dart';
 import 'package:saudiaaaa/core/utils/number_input.dart';
+import 'package:saudiaaaa/features/auth/domain/policies/login_policy.dart';
 
 /// Form field validators shared across the auth screens.
 ///
@@ -37,6 +38,32 @@ abstract final class Validators {
     }
     return null;
   }
+
+  /// The sign-in email, held to [LoginPolicy] (by default: a Gmail address).
+  ///
+  /// Kept apart from [email], which stays a plain shape check for forms that
+  /// are not a sign-in (registration, contacts).
+  static String? loginEmail(String? value, {required bool isArabic}) =>
+      switch (LoginPolicy.checkEmail(value)) {
+        null => null,
+        LoginProblem.emailRequired => AppStrings.emailRequired(isArabic),
+        LoginProblem.emailWrongDomain => AppStrings.emailMustUseDomain(
+            isArabic,
+            LoginPolicy.allowedEmailDomain,
+          ),
+        _ => AppStrings.emailInvalid(isArabic),
+      };
+
+  /// The sign-in password, held to [LoginPolicy]'s minimum length.
+  static String? loginPassword(String? value, {required bool isArabic}) =>
+      switch (LoginPolicy.checkPassword(value)) {
+        null => null,
+        LoginProblem.passwordTooShort => AppStrings.loginPasswordTooShort(
+            isArabic,
+            LoginPolicy.minPasswordLength,
+          ),
+        _ => AppStrings.passwordRequired(isArabic),
+      };
 
   /// Presence only. No length or complexity rule: those belong to registration,
   /// and applying them at sign-in would lock out any existing account whose

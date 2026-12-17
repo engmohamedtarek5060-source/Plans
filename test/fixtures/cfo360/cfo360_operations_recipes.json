@@ -1,0 +1,1541 @@
+{
+ "package": "ENTERPRISE",
+ "autopilotUsed": false,
+ "recipes": [
+  {
+   "key": "activate-cfo360",
+   "letter": "A",
+   "blueprintId": "ENG-001",
+   "version": "2026.2",
+   "titleEn": "Activate my finance office",
+   "titleAr": "تفعيل مكتبي المالي",
+   "objectiveEn": "Verify your company set-up, framework, mappings and approval matrix, score your data, switch on the services you contracted and receive an initial executive brief.",
+   "objectiveAr": "التحقق من إعداد شركتك وإطارها وربط حساباتها ومصفوفة الاعتماد، وقياس جودة البيانات، وتفعيل الخدمات المتعاقد عليها، واستلام ملخص تنفيذي أولي.",
+   "departmentKey": "transformation",
+   "automationArea": "TRANSFORMATION",
+   "minPackage": "DIGITAL",
+   "gatePolicy": "NONE",
+   "highRisk": false,
+   "adminOnly": true,
+   "inputFields": [
+    {
+     "name": "serviceKeys",
+     "type": "serviceKeys",
+     "required": true,
+     "labelEn": "Services to activate",
+     "labelAr": "الخدمات المطلوب تفعيلها"
+    }
+   ],
+   "steps": [
+    {
+     "key": "identity",
+     "blueprintStep": 1,
+     "titleEn": "Verify the tenant configuration",
+     "titleAr": "التحقق من إعداد المنشأة",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Package, company identity, base currency and fiscal year from the readiness engine.",
+     "whyAr": "الباقة وهوية الشركة والعملة الأساسية والسنة المالية من محرك الجاهزية.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "legalEntity",
+     "blueprintStep": 2,
+     "titleEn": "Complete the legal entity profile",
+     "titleAr": "استكمال ملف الكيان القانوني",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "CFO 360 serves one legal entity — this company.",
+     "whyAr": "يخدم CFO 360 كيانًا قانونيًا واحدًا — هذه الشركة.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "framework",
+     "blueprintStep": 3,
+     "titleEn": "Select the reporting framework",
+     "titleAr": "تحديد إطار التقارير المالية",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "The reporting framework the country pack resolves in the standards registry (IFRS / SOCPA / EAS …).",
+     "whyAr": "إطار التقارير الذي تحدده حزمة الدولة في سجل المعايير.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "mappings",
+     "blueprintStep": 4,
+     "titleEn": "Verify bank and GL mappings",
+     "titleAr": "التحقق من ربط البنوك والحسابات",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Checks posting account roles and bank-to-ledger links.",
+     "whyAr": "فحص أدوار حسابات الترحيل وربط البنوك بالأستاذ.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "assessment",
+     "blueprintStep": 5,
+     "titleEn": "Calculate the data quality score",
+     "titleAr": "احتساب درجة جودة البيانات",
+     "mode": "SYNC",
+     "kind": "WRITE_CFO",
+     "dependsOn": [],
+     "whyEn": "Persists a dated readiness assessment (verdict counts and integrity gate) — the evidence for every decision below.",
+     "whyAr": "حفظ تقييم جاهزية مؤرّخ (أعداد الأحكام وبوابة السلامة) — الدليل لكل قرار لاحق.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "policyPack",
+     "blueprintStep": 6,
+     "titleEn": "Make the policy pack effective",
+     "titleAr": "سريان حزمة السياسات",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Whether a country policy pack is in force today and how many of its rules are verified.",
+     "whyAr": "هل توجد حزمة سياسات دولة سارية اليوم وكم من قواعدها موثّق.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "approvalMatrix",
+     "blueprintStep": 7,
+     "titleEn": "Check the approval matrix",
+     "titleAr": "فحص مصفوفة الاعتماد",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Approvers (at least two for segregation of duties), team roles, automation levels and ERP approval rules — reported, never changed.",
+     "whyAr": "المعتمِدون (اثنان على الأقل لفصل المهام) وأدوار الفريق ومستويات الأتمتة وقواعد الاعتماد — للعرض دون تغيير.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "activateServices",
+     "blueprintStep": 8,
+     "titleEn": "Accept the engagement scope",
+     "titleAr": "قبول نطاق التكليف",
+     "mode": "SYNC",
+     "kind": "WRITE_CFO",
+     "dependsOn": [
+      "identity",
+      "legalEntity",
+      "assessment"
+     ],
+     "whyEn": "Switches on each contracted service in scope; refuses those above your package or missing mandatory data.",
+     "whyAr": "تفعيل كل خدمة متعاقد عليها ضمن النطاق؛ ورفض ما يتجاوز باقتك أو تنقصه بيانات إلزامية.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": true
+    },
+    {
+     "key": "serviceCalendar",
+     "blueprintStep": 9,
+     "titleEn": "Create the service calendar",
+     "titleAr": "إنشاء تقويم الخدمات",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "activateServices"
+     ],
+     "whyEn": "Lists the active services with their response-time defaults.",
+     "whyAr": "عرض الخدمات المفعّلة ومدد الاستجابة الافتراضية.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "initialBrief",
+     "blueprintStep": 10,
+     "titleEn": "Generate the initial executive brief",
+     "titleAr": "إعداد الملخص التنفيذي الأولي",
+     "mode": "SYNC",
+     "kind": "WRITE_CFO",
+     "dependsOn": [
+      "assessment"
+     ],
+     "whyEn": "A real CFO executive brief (MANAGED package): statements, cash, KPIs and risks from posted figures, as a versioned, hashed deliverable.",
+     "whyAr": "ملخص تنفيذي فعلي للمدير المالي (باقة MANAGED): القوائم والنقد والمؤشرات والمخاطر من الأرقام المرحّلة، كمخرج مُرقّم وموقّع بالبصمة.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    }
+   ],
+   "allowedByPackage": true,
+   "automationLevel": "RECOMMEND"
+  },
+  {
+   "key": "confirm-customer-collection",
+   "letter": "B",
+   "blueprintId": "ENG-006",
+   "version": "2026.2",
+   "titleEn": "Confirm a customer payment",
+   "titleAr": "تأكيد تحصيل من عميل",
+   "objectiveEn": "Record money a customer transferred: the receipt, the journal and the invoice settlement happen together — only once the bank transfer is confirmed.",
+   "objectiveAr": "تسجيل مبلغ حوّله عميل: السند والقيد وتسوية الفاتورة معًا — بعد تأكيد التحويل البنكي فقط.",
+   "departmentKey": "treasury",
+   "automationArea": "TREASURY",
+   "minPackage": "DIGITAL",
+   "gatePolicy": "RECORD",
+   "highRisk": false,
+   "adminOnly": false,
+   "inputFields": [
+    {
+     "name": "invoiceId",
+     "type": "integer",
+     "required": true,
+     "labelEn": "Invoice number (id)",
+     "labelAr": "رقم الفاتورة (المعرّف)"
+    },
+    {
+     "name": "amount",
+     "type": "decimal",
+     "required": true,
+     "labelEn": "Amount received",
+     "labelAr": "المبلغ المستلم"
+    },
+    {
+     "name": "treasuryAccountId",
+     "type": "integer",
+     "required": true,
+     "labelEn": "Receiving bank account (id)",
+     "labelAr": "الحساب البنكي المستلم (المعرّف)"
+    },
+    {
+     "name": "receiptDate",
+     "type": "date",
+     "required": true,
+     "labelEn": "Date received",
+     "labelAr": "تاريخ الاستلام"
+    },
+    {
+     "name": "method",
+     "type": "select",
+     "required": false,
+     "labelEn": "Method",
+     "labelAr": "طريقة الدفع",
+     "defaultValue": "BANK_TRANSFER",
+     "options": [
+      {
+       "value": "BANK_TRANSFER",
+       "labelEn": "Bank transfer",
+       "labelAr": "تحويل بنكي"
+      },
+      {
+       "value": "CHEQUE",
+       "labelEn": "Cheque",
+       "labelAr": "شيك"
+      },
+      {
+       "value": "CARD",
+       "labelEn": "Card",
+       "labelAr": "بطاقة"
+      }
+     ]
+    },
+    {
+     "name": "transferStatus",
+     "type": "select",
+     "required": true,
+     "labelEn": "Transfer status at the bank",
+     "labelAr": "حالة التحويل لدى البنك",
+     "defaultValue": "PENDING",
+     "options": [
+      {
+       "value": "PENDING",
+       "labelEn": "Pending — not yet in the account",
+       "labelAr": "معلّق — لم يصل بعد"
+      },
+      {
+       "value": "CONFIRMED",
+       "labelEn": "Confirmed — funds are in the account",
+       "labelAr": "مؤكد — المبلغ في الحساب"
+      }
+     ]
+    },
+    {
+     "name": "bankReference",
+     "type": "text",
+     "required": false,
+     "labelEn": "Bank reference",
+     "labelAr": "مرجع البنك"
+    },
+    {
+     "name": "confirmedByUser",
+     "type": "boolean",
+     "required": true,
+     "labelEn": "I checked the bank statement: the funds arrived",
+     "labelAr": "تحققت من كشف البنك: وصل المبلغ",
+     "defaultValue": false
+    },
+    {
+     "name": "description",
+     "type": "text",
+     "required": false,
+     "labelEn": "Note",
+     "labelAr": "ملاحظة"
+    }
+   ],
+   "steps": [
+    {
+     "key": "confirmation",
+     "blueprintStep": 1,
+     "titleEn": "Validate the confirmation",
+     "titleAr": "التحقق من التأكيد",
+     "mode": "CONDITIONAL",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Nothing is posted for a pending transfer: the user confirms the funds with a bank reference, and the invoice must be open and owe at least this amount.",
+     "whyAr": "لا يُرحَّل تحويل معلّق: يؤكد المستخدم وصول المبلغ بمرجع بنكي، ويجب أن تكون الفاتورة مفتوحة ومستحقًا عليها هذا المبلغ على الأقل.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": true
+    },
+    {
+     "key": "validateAccount",
+     "blueprintStep": 2,
+     "titleEn": "Verify the bank mapping",
+     "titleAr": "التحقق من ربط الحساب البنكي",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "The receiving account is active, in this company, linked to an active ledger account, in the base currency.",
+     "whyAr": "حساب الاستلام نشط وتابع للشركة ومرتبط بحساب أستاذ نشط وبالعملة الأساسية.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "postReceipt",
+     "blueprintStep": 3,
+     "titleEn": "Post the cash transaction",
+     "titleAr": "ترحيل الحركة النقدية",
+     "mode": "SYNC",
+     "kind": "FINANCIAL",
+     "dependsOn": [
+      "confirmation",
+      "validateAccount"
+     ],
+     "whyEn": "One call to the treasury receipt operation: journal, receipt, allocation and AR in one atomic transaction (idempotent per run).",
+     "whyAr": "استدعاء واحد لعملية القبض: القيد والسند والتخصيص والذمم في معاملة ذرّية واحدة (دون تكرار لكل تشغيل).",
+     "accountingImpact": {
+      "en": "Debit the receiving bank account, credit the customer receivable (AR control) — posted by the treasury operation through the posting engine.",
+      "ar": "مدين الحساب البنكي المستلم، دائن ذمة العميل (حساب المدينين) — يرحّلها محرك الترحيل عبر عملية الخزينة."
+     },
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "journal",
+     "blueprintStep": 4,
+     "titleEn": "Prove the GL posting is balanced",
+     "titleAr": "إثبات توازن القيد",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "postReceipt"
+     ],
+     "whyEn": "Re-reads the posted journal lines and proves total debit equals total credit.",
+     "whyAr": "إعادة قراءة أسطر القيد المرحّل وإثبات تساوي المدين والدائن.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "receipt",
+     "blueprintStep": 5,
+     "titleEn": "Issue the receipt",
+     "titleAr": "إصدار سند القبض",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "postReceipt"
+     ],
+     "whyEn": "Reports the receipt document the same operation issued.",
+     "whyAr": "عرض سند القبض الذي أصدرته العملية نفسها.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "allocation",
+     "blueprintStep": 6,
+     "titleEn": "Post the invoice allocation",
+     "titleAr": "تخصيص المبلغ للفاتورة",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "postReceipt"
+     ],
+     "whyEn": "Reports the allocation the receipt operation made in the same transaction.",
+     "whyAr": "عرض التخصيص الذي أجرته عملية القبض في المعاملة نفسها.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "arBalance",
+     "blueprintStep": 7,
+     "titleEn": "Recalculate the AR balance",
+     "titleAr": "إعادة احتساب رصيد المدينين",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "postReceipt"
+     ],
+     "whyEn": "A fresh read of the invoice and the customer’s open receivables after posting.",
+     "whyAr": "قراءة جديدة للفاتورة وذمم العميل المفتوحة بعد الترحيل.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "refreshReports",
+     "blueprintStep": 8,
+     "titleEn": "Refresh the customer statement",
+     "titleAr": "تحديث كشف حساب العميل",
+     "mode": "ASYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "postReceipt"
+     ],
+     "whyEn": "Clears cached statements, trial balance and dashboard so the customer statement and reports show the receipt.",
+     "whyAr": "مسح النسخ المخزنة لتظهر الحركة في كشف حساب العميل والتقارير.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "bankMatch",
+     "blueprintStep": 9,
+     "titleEn": "Queue the reconciliation candidate",
+     "titleAr": "إدراج بند المطابقة البنكية",
+     "mode": "ASYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "postReceipt"
+     ],
+     "whyEn": "The reconciliation item waits for the bank statement line; matching happens in Bank reconciliation.",
+     "whyAr": "بند المطابقة بانتظار سطر كشف البنك؛ تتم المطابقة في التسويات البنكية.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "auditTrail",
+     "blueprintStep": 10,
+     "titleEn": "Record the audit outcome",
+     "titleAr": "تسجيل نتيجة التدقيق",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "postReceipt"
+     ],
+     "whyEn": "Links the finance operation (who did what, when) and the integrity gate verdict kept with the run.",
+     "whyAr": "ربط العملية المالية (من فعل ماذا ومتى) وحكم بوابة السلامة المحفوظ مع التشغيل.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    }
+   ],
+   "allowedByPackage": true,
+   "automationLevel": "RECOMMEND"
+  },
+  {
+   "key": "prepare-13-week-cash-forecast",
+   "letter": "C",
+   "blueprintId": "ENG-002",
+   "version": "2026.2",
+   "titleEn": "Will we have enough cash in the next 13 weeks?",
+   "titleAr": "هل يكفي النقد خلال الأسابيع الثلاثة عشر القادمة؟",
+   "objectiveEn": "Build a dated 13-week cash forecast from bank positions, receivables, payables, payroll, tax and facilities, check covenants, stress it, and receive an approval-ready treasury plan.",
+   "objectiveAr": "إعداد توقعات نقدية مؤرخة لـ13 أسبوعًا من الأرصدة البنكية والذمم والرواتب والضرائب والتسهيلات، وفحص التعهدات، واختبار الضغط، واستلام خطة خزينة جاهزة للاعتماد.",
+   "departmentKey": "treasury",
+   "automationArea": "TREASURY",
+   "minPackage": "DIGITAL",
+   "gatePolicy": "NONE",
+   "highRisk": false,
+   "adminOnly": false,
+   "inputFields": [
+    {
+     "name": "dataDate",
+     "type": "date",
+     "required": false,
+     "labelEn": "Forecast from (default today)",
+     "labelAr": "تبدأ التوقعات من (الافتراضي اليوم)"
+    },
+    {
+     "name": "weeks",
+     "type": "integer",
+     "required": false,
+     "labelEn": "Weeks",
+     "labelAr": "عدد الأسابيع",
+     "defaultValue": 13
+    },
+    {
+     "name": "minimumBuffer",
+     "type": "decimal",
+     "required": false,
+     "labelEn": "Minimum cash buffer",
+     "labelAr": "الحد الأدنى للنقد"
+    }
+   ],
+   "steps": [
+    {
+     "key": "cashPosition",
+     "blueprintStep": 1,
+     "titleEn": "Verify bank positions",
+     "titleAr": "التحقق من الأرصدة البنكية",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Opening cash from ledger-linked bank accounts only.",
+     "whyAr": "النقد الافتتاحي من الحسابات البنكية المرتبطة بالأستاذ فقط.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "receivables",
+     "blueprintStep": 2,
+     "titleEn": "Segment open receivables",
+     "titleAr": "تقسيم الذمم المدينة المفتوحة",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Open invoices by horizon bucket and data basis.",
+     "whyAr": "الفواتير المفتوحة حسب أفق الاستحقاق وأساس البيانات.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "collections",
+     "blueprintStep": 3,
+     "titleEn": "Forecast collections",
+     "titleAr": "التنبؤ بالتحصيلات",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Expected collections = open receivables × collection probability by days overdue.",
+     "whyAr": "التحصيل المتوقع = الذمم المفتوحة × احتمال التحصيل حسب أيام التأخر.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "payables",
+     "blueprintStep": 4,
+     "titleEn": "Segment open payables",
+     "titleAr": "تقسيم الذمم الدائنة المفتوحة",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Open supplier bills by horizon bucket and data basis.",
+     "whyAr": "فواتير الموردين المفتوحة حسب الأفق وأساس البيانات.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "payroll",
+     "blueprintStep": 5,
+     "titleEn": "Schedule payroll commitments",
+     "titleAr": "جدولة التزامات الرواتب",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Net pay and social insurance from the last payroll run — not determinable without one.",
+     "whyAr": "صافي الرواتب والتأمينات من آخر مسير — غير قابل للتحديد دونه.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "tax",
+     "blueprintStep": 6,
+     "titleEn": "Schedule tax obligations",
+     "titleAr": "جدولة الالتزامات الضريبية",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "VAT due dates from filed returns and open periods.",
+     "whyAr": "مواعيد استحقاق ضريبة القيمة المضافة من الإقرارات والفترات المفتوحة.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "covenants",
+     "blueprintStep": 7,
+     "titleEn": "Check loan covenants",
+     "titleAr": "فحص تعهدات القروض",
+     "mode": "CONDITIONAL",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Each registered covenant tested through its registered formula — management information, nothing persisted.",
+     "whyAr": "اختبار كل تعهد مسجّل بمعادلته المسجّلة — معلومات إدارية دون حفظ.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": true
+    },
+    {
+     "key": "strike",
+     "blueprintStep": 8,
+     "titleEn": "Create the weekly cash waterfall",
+     "titleAr": "إنشاء شلال النقد الأسبوعي",
+     "mode": "SYNC",
+     "kind": "WRITE_CFO",
+     "dependsOn": [],
+     "whyEn": "Strikes a dated, immutable draft forecast version with the week-by-week waterfall and any shortfall (CFO 360 planning tables only).",
+     "whyAr": "حفظ نسخة توقعات مسودة مؤرخة بالشلال الأسبوعي وأي عجز (جداول تخطيط CFO 360 فقط).",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "stress",
+     "blueprintStep": 9,
+     "titleEn": "Create stress scenarios",
+     "titleAr": "إنشاء سيناريوهات الضغط",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "strike"
+     ],
+     "whyEn": "Collections-fail plus your defined STRESS scenarios on the struck version — assumed, not persisted.",
+     "whyAr": "سيناريو تعثر التحصيل وسيناريوهات الضغط المعرّفة على النسخة — افتراضية وغير محفوظة.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "plan",
+     "blueprintStep": 10,
+     "titleEn": "Publish the approval-ready treasury plan",
+     "titleAr": "نشر خطة الخزينة الجاهزة للاعتماد",
+     "mode": "SYNC",
+     "kind": "WRITE_CFO",
+     "dependsOn": [
+      "strike"
+     ],
+     "whyEn": "A versioned, hashed deliverable with the waterfall, segments, covenants, stress results and data-only recommendations.",
+     "whyAr": "مخرج مُرقّم ومُوقّع بالبصمة يضم الشلال والتقسيمات والتعهدات ونتائج الضغط والتوصيات.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    }
+   ],
+   "allowedByPackage": true,
+   "automationLevel": "RECOMMEND"
+  },
+  {
+   "key": "month-end-close",
+   "letter": "D",
+   "blueprintId": "ENG-003",
+   "version": "2026.2",
+   "titleEn": "Close the month",
+   "titleAr": "إقفال الشهر",
+   "objectiveEn": "Check everything the month-end needs, produce the close pack, and — only if you ask, after an approval and with no blocker — close the period.",
+   "objectiveAr": "فحص كل متطلبات نهاية الشهر وإعداد حزمة الإقفال، ثم — عند الطلب وبعد الاعتماد ودون موانع — إقفال الفترة.",
+   "departmentKey": "accounting",
+   "automationArea": "ACCOUNTING",
+   "minPackage": "MANAGED",
+   "gatePolicy": "STEPS",
+   "highRisk": true,
+   "adminOnly": false,
+   "inputFields": [
+    {
+     "name": "period",
+     "type": "month",
+     "required": true,
+     "labelEn": "Month",
+     "labelAr": "الشهر"
+    },
+    {
+     "name": "performClose",
+     "type": "boolean",
+     "required": false,
+     "labelEn": "Close the period after approval",
+     "labelAr": "إقفال الفترة بعد الاعتماد",
+     "defaultValue": false
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "required": false,
+     "labelEn": "Close note",
+     "labelAr": "ملاحظة الإقفال"
+    }
+   ],
+   "steps": [
+    {
+     "key": "sourcePostings",
+     "blueprintStep": 1,
+     "titleEn": "Check source postings",
+     "titleAr": "فحص ترحيل المصادر",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "The month in the fiscal calendar, operations without an accounting disposition, unposted journals in the month.",
+     "whyAr": "الشهر في التقويم المالي، والعمليات دون معالجة محاسبية، والقيود غير المرحّلة في الشهر.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "openDocuments",
+     "blueprintStep": 2,
+     "titleEn": "Resolve open documents",
+     "titleAr": "معالجة المستندات المفتوحة",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Journals pending approval, stale drafts and open finance exceptions.",
+     "whyAr": "القيود بانتظار الاعتماد والمسودات القديمة والاستثناءات المالية المفتوحة.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "arRecon",
+     "blueprintStep": 3,
+     "titleEn": "AR reconciliation",
+     "titleAr": "مطابقة الذمم المدينة",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Customer sub-ledger against the AR control account.",
+     "whyAr": "دفتر العملاء المساعد مقابل حساب مراقبة المدينين.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "apRecon",
+     "blueprintStep": 4,
+     "titleEn": "AP reconciliation",
+     "titleAr": "مطابقة الذمم الدائنة",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Supplier sub-ledger against the AP control account.",
+     "whyAr": "دفتر الموردين المساعد مقابل حساب مراقبة الدائنين.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "bankRecon",
+     "blueprintStep": 5,
+     "titleEn": "Review the bank reconciliation",
+     "titleAr": "مراجعة التسوية البنكية",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Unreconciled bank items from the close checklist.",
+     "whyAr": "البنود البنكية غير المطابقة من قائمة الإقفال.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "inventoryRecon",
+     "blueprintStep": 6,
+     "titleEn": "Inventory GL reconciliation",
+     "titleAr": "مطابقة المخزون مع الأستاذ",
+     "mode": "CONDITIONAL",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Stock valuation against the inventory GL accounts — only when the company carries inventory.",
+     "whyAr": "تقييم المخزون مقابل حسابات المخزون — فقط عند وجود مخزون.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": true
+    },
+    {
+     "key": "depreciation",
+     "blueprintStep": 7,
+     "titleEn": "Review the depreciation schedule",
+     "titleAr": "مراجعة جدول الإهلاك",
+     "mode": "CONDITIONAL",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Depreciation runs missing for the month — listed, never posted.",
+     "whyAr": "الإهلاك الناقص للشهر — للعرض دون ترحيل.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": true
+    },
+    {
+     "key": "accrualsPrepaids",
+     "blueprintStep": 8,
+     "titleEn": "Review accruals & prepayments",
+     "titleAr": "مراجعة المستحقات والمدفوعات المقدمة",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Recurring entries and reversing accruals due — listed, never posted; unmeasured items stated.",
+     "whyAr": "القيود الدورية والاستحقاقات المستحقة — للعرض دون ترحيل؛ مع بيان غير المقاس.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "taxMapping",
+     "blueprintStep": 9,
+     "titleEn": "Review the tax mapping",
+     "titleAr": "مراجعة الربط الضريبي",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Tax registration, returns, e-invoicing, withholding and zakat readiness verdicts.",
+     "whyAr": "أحكام جاهزية التسجيل والإقرارات والفوترة والاستقطاع والزكاة.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "closePack",
+     "blueprintStep": 10,
+     "titleEn": "Draft the financial statements pack",
+     "titleAr": "إعداد مسودة حزمة القوائم المالية",
+     "mode": "SYNC",
+     "kind": "WRITE_CFO",
+     "dependsOn": [
+      "sourcePostings"
+     ],
+     "whyEn": "A draft, hashed deliverable of every check above and today’s blockers.",
+     "whyAr": "مخرج مسودة موقّع بالبصمة لكل الفحوص أعلاه وموانع اليوم.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "approval",
+     "blueprintStep": 10,
+     "titleEn": "Approve the close",
+     "titleAr": "اعتماد الإقفال",
+     "mode": "APPROVAL",
+     "kind": "READ",
+     "dependsOn": [
+      "closePack"
+     ],
+     "whyEn": "A second person (not the initiator) approves before anything is closed.",
+     "whyAr": "يعتمد شخص آخر (غير المُبادر) قبل أي إقفال.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": true
+    },
+    {
+     "key": "controlledClose",
+     "blueprintStep": 10,
+     "titleEn": "Close the period",
+     "titleAr": "إقفال الفترة",
+     "mode": "CONDITIONAL",
+     "kind": "FINANCIAL",
+     "dependsOn": [
+      "approval"
+     ],
+     "whyEn": "Only via the accounting close service, only with no blocker and a passing integrity gate, never with an override.",
+     "whyAr": "عبر خدمة الإقفال المحاسبي فقط، ودون موانع، وبعد اجتياز بوابة السلامة، ودون تجاوز.",
+     "accountingImpact": {
+      "en": "Posts the closing entry (revenue and expense balances to retained earnings) and hard-closes the period — by the accounting close service.",
+      "ar": "ترحيل قيد الإقفال (الإيرادات والمصروفات إلى الأرباح المحتجزة) وإقفال الفترة نهائيًا — عبر خدمة الإقفال المحاسبي."
+     },
+     "requiresGatePass": true,
+     "conditional": true
+    }
+   ],
+   "allowedByPackage": true,
+   "automationLevel": "RECOMMEND"
+  },
+  {
+   "key": "profitability-improvement",
+   "letter": "E",
+   "blueprintId": "ENG-004",
+   "version": "2026.2",
+   "titleEn": "Where are we losing margin, and what can we do?",
+   "titleAr": "أين نخسر الهامش، وما الذي يمكن فعله؟",
+   "objectiveEn": "Verify baseline revenue, profile cost of sales, compare product and customer margins, analyse overheads and working capital, test and qualify your what-if, and receive an action plan with a monthly monitor.",
+   "objectiveAr": "التحقق من الإيراد الأساسي، وتحليل تكلفة المبيعات، ومقارنة هوامش المنتجات والعملاء، وتحليل التكاليف العامة ورأس المال العامل، واختبار افتراضاتك وتأهيلها، واستلام خطة عمل مع متابعة شهرية.",
+   "departmentKey": "cost",
+   "automationArea": "COST",
+   "minPackage": "MANAGED",
+   "gatePolicy": "NONE",
+   "highRisk": false,
+   "adminOnly": false,
+   "inputFields": [
+    {
+     "name": "from",
+     "type": "month",
+     "required": true,
+     "labelEn": "From month",
+     "labelAr": "من شهر"
+    },
+    {
+     "name": "to",
+     "type": "month",
+     "required": true,
+     "labelEn": "To month",
+     "labelAr": "إلى شهر"
+    },
+    {
+     "name": "priceChangePct",
+     "type": "decimal",
+     "required": false,
+     "labelEn": "What if prices change by (%)",
+     "labelAr": "لو تغيّرت الأسعار بنسبة (%)"
+    },
+    {
+     "name": "volumeChangePct",
+     "type": "decimal",
+     "required": false,
+     "labelEn": "What if volume changes by (%)",
+     "labelAr": "لو تغيّر حجم المبيعات بنسبة (%)"
+    },
+    {
+     "name": "directCostChangePct",
+     "type": "decimal",
+     "required": false,
+     "labelEn": "What if direct cost changes by (%)",
+     "labelAr": "لو تغيّرت التكلفة المباشرة بنسبة (%)"
+    },
+    {
+     "name": "createTrackingTasks",
+     "type": "boolean",
+     "required": false,
+     "labelEn": "Set a monthly performance monitor (tracking tasks)",
+     "labelAr": "ضبط متابعة أداء شهرية (مهام متابعة)",
+     "defaultValue": false
+    }
+   ],
+   "steps": [
+    {
+     "key": "statements",
+     "blueprintStep": 1,
+     "titleEn": "Verify baseline revenue",
+     "titleAr": "التحقق من الإيراد الأساسي",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Posted revenue, direct cost and margin for the window, excluding closing entries.",
+     "whyAr": "الإيراد والتكلفة المباشرة والهامش المرحّلة للفترة دون قيود الإقفال.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "cogsProfile",
+     "blueprintStep": 2,
+     "titleEn": "Analyse the COGS profile",
+     "titleAr": "تحليل تكلفة المبيعات",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Direct cost share of revenue and margin erosion against the prior window.",
+     "whyAr": "نسبة التكلفة المباشرة من الإيراد وتآكل الهامش مقارنة بالفترة السابقة.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "products",
+     "blueprintStep": 3,
+     "titleEn": "Compute product margins",
+     "titleAr": "احتساب هوامش المنتجات",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Weakest and strongest products by contribution margin.",
+     "whyAr": "أضعف المنتجات وأقواها بهامش المساهمة.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "customers",
+     "blueprintStep": 4,
+     "titleEn": "Analyse customer contribution",
+     "titleAr": "تحليل مساهمة العملاء",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Weakest and strongest customers by contribution margin.",
+     "whyAr": "أضعف العملاء وأقواهم بهامش المساهمة.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "overheads",
+     "blueprintStep": 5,
+     "titleEn": "Analyse overhead drivers",
+     "titleAr": "تحليل محركات التكاليف العامة",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Top operating-expense accounts over the window and which are rising.",
+     "whyAr": "أعلى حسابات المصروفات التشغيلية للفترة وما يرتفع منها.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "workingCapital",
+     "blueprintStep": 6,
+     "titleEn": "Review the working capital impact",
+     "titleAr": "مراجعة أثر رأس المال العامل",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "statements"
+     ],
+     "whyEn": "Open receivables and payables today, and — if you entered a what-if — their ASSUMED change.",
+     "whyAr": "الذمم المفتوحة اليوم، وتغيرها الافتراضي إن أدخلت افتراضات.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "scenarios",
+     "blueprintStep": 7,
+     "titleEn": "Model the options",
+     "titleAr": "نمذجة الخيارات",
+     "mode": "CONDITIONAL",
+     "kind": "WRITE_CFO",
+     "dependsOn": [
+      "statements"
+     ],
+     "whyEn": "Applies only the % changes you entered to the real totals and records the calculation as ASSUMED evidence.",
+     "whyAr": "تطبيق النسب التي أدخلتها فقط على الأرقام الفعلية وتسجيل الحساب كدليل مفترض.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": true
+    },
+    {
+     "key": "savingsQualified",
+     "blueprintStep": 8,
+     "titleEn": "Qualify the savings assumptions",
+     "titleAr": "تأهيل افتراضات التوفير",
+     "mode": "CONDITIONAL",
+     "kind": "READ",
+     "dependsOn": [
+      "scenarios"
+     ],
+     "whyEn": "Labels each assumption with its basis, the figure it moves and its evidence — nothing is upgraded to verified.",
+     "whyAr": "وسم كل افتراض بأساسه والرقم الذي يحركه ودليله — دون ترقيته إلى موثّق.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": true
+    },
+    {
+     "key": "actionPlan",
+     "blueprintStep": 9,
+     "titleEn": "Propose the management action plan",
+     "titleAr": "اقتراح خطة العمل الإدارية",
+     "mode": "SYNC",
+     "kind": "WRITE_CFO",
+     "dependsOn": [
+      "statements"
+     ],
+     "whyEn": "A hashed deliverable with levers derived from the figures above (products, customers, branches, overheads).",
+     "whyAr": "مخرج موقّع بالبصمة بمحاور مستمدة من الأرقام أعلاه.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "monitor",
+     "blueprintStep": 10,
+     "titleEn": "Set the monthly performance monitor",
+     "titleAr": "ضبط متابعة الأداء الشهرية",
+     "mode": "CONDITIONAL",
+     "kind": "WRITE_CFO",
+     "dependsOn": [
+      "actionPlan"
+     ],
+     "whyEn": "Monthly re-measurement checkpoints and one task per lever for the Cost Analyst role.",
+     "whyAr": "نقاط مراجعة شهرية ومهمة لكل محور لدور محلل التكاليف.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": true
+    }
+   ],
+   "allowedByPackage": true,
+   "automationLevel": "RECOMMEND"
+  },
+  {
+   "key": "investment-feasibility",
+   "letter": "F",
+   "blueprintId": "ENG-005",
+   "version": "2026.2",
+   "titleEn": "Is this investment worth it?",
+   "titleAr": "هل يستحق هذا الاستثمار؟",
+   "objectiveEn": "Analyse an investment (NPV, IRR, payback, sensitivity), see what it does to your cash, get a decision pack and route it for approval.",
+   "objectiveAr": "تحليل استثمار (صافي القيمة الحالية، العائد الداخلي، الاسترداد، الحساسية) وأثره على النقد، وحزمة قرار، وإحالتها للاعتماد.",
+   "departmentKey": "corpfin",
+   "automationArea": "CORPFIN",
+   "minPackage": "ENTERPRISE",
+   "gatePolicy": "NONE",
+   "highRisk": false,
+   "adminOnly": false,
+   "inputFields": [
+    {
+     "name": "caseId",
+     "type": "integer",
+     "required": false,
+     "labelEn": "Existing case (id) — or describe a new one below",
+     "labelAr": "دراسة قائمة (المعرّف) — أو صف دراسة جديدة أدناه"
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": false,
+     "labelEn": "Investment title",
+     "labelAr": "عنوان الاستثمار"
+    },
+    {
+     "name": "kind",
+     "type": "select",
+     "required": false,
+     "labelEn": "Kind",
+     "labelAr": "النوع",
+     "defaultValue": "CAPEX",
+     "options": [
+      {
+       "value": "CAPEX",
+       "labelEn": "Capital expenditure",
+       "labelAr": "نفقات رأسمالية"
+      },
+      {
+       "value": "EXPANSION",
+       "labelEn": "Expansion",
+       "labelAr": "توسع"
+      },
+      {
+       "value": "ACQUISITION",
+       "labelEn": "Acquisition",
+       "labelAr": "استحواذ"
+      },
+      {
+       "value": "LEASE_VS_BUY",
+       "labelEn": "Lease vs buy",
+       "labelAr": "استئجار مقابل شراء"
+      },
+      {
+       "value": "FINANCING",
+       "labelEn": "Financing",
+       "labelAr": "تمويل"
+      }
+     ]
+    },
+    {
+     "name": "currency",
+     "type": "text",
+     "required": false,
+     "labelEn": "Currency (3 letters)",
+     "labelAr": "العملة (3 أحرف)",
+     "defaultValue": "SAR"
+    },
+    {
+     "name": "initialInvestment",
+     "type": "decimal",
+     "required": false,
+     "labelEn": "Initial investment",
+     "labelAr": "الاستثمار المبدئي"
+    },
+    {
+     "name": "discountRate",
+     "type": "decimal",
+     "required": false,
+     "labelEn": "Discount rate (%)",
+     "labelAr": "معدل الخصم (%)"
+    },
+    {
+     "name": "cashFlows",
+     "type": "cashFlows",
+     "required": false,
+     "labelEn": "Expected cash flows per period",
+     "labelAr": "التدفقات المتوقعة لكل فترة"
+    },
+    {
+     "name": "createMonitoringTasks",
+     "type": "boolean",
+     "required": false,
+     "labelEn": "Create monitoring milestones after approval",
+     "labelAr": "إنشاء مراحل متابعة بعد الاعتماد",
+     "defaultValue": false
+    }
+   ],
+   "steps": [
+    {
+     "key": "case",
+     "blueprintStep": 1,
+     "titleEn": "Register the capital request",
+     "titleAr": "تسجيل طلب الإنفاق الرأسمالي",
+     "mode": "SYNC",
+     "kind": "WRITE_CFO",
+     "dependsOn": [],
+     "whyEn": "Uses your existing investment case, or registers one from the inputs (cash flows are assumptions).",
+     "whyAr": "استخدام دراستك القائمة أو تسجيل دراسة من المدخلات (التدفقات افتراضات).",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "inputsCheck",
+     "blueprintStep": 2,
+     "titleEn": "Check the business case inputs",
+     "titleAr": "فحص مدخلات دراسة الجدوى",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "case"
+     ],
+     "whyEn": "Initial investment, discount rate, cash-flow periods and the basis of each named assumption.",
+     "whyAr": "الاستثمار المبدئي ومعدل الخصم وفترات التدفق وأساس كل افتراض.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "revenueModel",
+     "blueprintStep": 3,
+     "titleEn": "Build the revenue model",
+     "titleAr": "بناء نموذج الإيرادات",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "case"
+     ],
+     "whyEn": "The revenue assumptions the case carries — not determinable when it carries none.",
+     "whyAr": "افتراضات الإيرادات في الدراسة — غير قابلة للتحديد إن لم توجد.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "costModel",
+     "blueprintStep": 4,
+     "titleEn": "Build the cost model",
+     "titleAr": "بناء نموذج التكاليف",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "case"
+     ],
+     "whyEn": "The cost assumptions the case carries — not determinable when it carries none.",
+     "whyAr": "افتراضات التكاليف في الدراسة — غير قابلة للتحديد إن لم توجد.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "analyse",
+     "blueprintStep": 5,
+     "titleEn": "Build the cash flow scenarios",
+     "titleAr": "بناء سيناريوهات التدفقات النقدية",
+     "mode": "SYNC",
+     "kind": "WRITE_CFO",
+     "dependsOn": [
+      "case",
+      "inputsCheck"
+     ],
+     "whyEn": "The corporate-finance engine analyses the case: cash-flow shocks × discount rates, each with evidence.",
+     "whyAr": "يحلل محرك تمويل الشركات الدراسة: صدمات التدفقات × معدلات الخصم مع الأدلة.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "metrics",
+     "blueprintStep": 6,
+     "titleEn": "Calculate NPV and IRR",
+     "titleAr": "احتساب صافي القيمة الحالية والعائد الداخلي",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "analyse"
+     ],
+     "whyEn": "NPV, IRR and payback from the registered formulas, with their calculation evidence.",
+     "whyAr": "صافي القيمة الحالية والعائد الداخلي والاسترداد من المعادلات المسجّلة مع أدلتها.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "funding",
+     "blueprintStep": 7,
+     "titleEn": "Compare funding options",
+     "titleAr": "مقارنة خيارات التمويل",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "analyse"
+     ],
+     "whyEn": "Internal cash against each registered facility’s undrawn headroom and rate.",
+     "whyAr": "النقد الداخلي مقابل الرصيد غير المسحوب لكل تسهيل وسعره.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "liquidity",
+     "blueprintStep": 8,
+     "titleEn": "Test downside liquidity",
+     "titleAr": "اختبار السيولة في السيناريو السلبي",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "analyse"
+     ],
+     "whyEn": "The lowest 13-week cash balance after the investment — base, and with no customer collections (assumed timing).",
+     "whyAr": "أدنى رصيد نقدي خلال 13 أسبوعًا بعد الاستثمار — الأساسي ودون تحصيلات (توقيت مفترض).",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "decisionPack",
+     "blueprintStep": 9,
+     "titleEn": "Prepare the investment committee pack",
+     "titleAr": "إعداد حزمة لجنة الاستثمار",
+     "mode": "SYNC",
+     "kind": "WRITE_CFO",
+     "dependsOn": [
+      "analyse"
+     ],
+     "whyEn": "A hashed deliverable with the case, inputs, models, metrics, funding and liquidity tests.",
+     "whyAr": "مخرج موقّع بالبصمة يضم الدراسة والمدخلات والنماذج والمؤشرات والتمويل واختبارات السيولة.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "submit",
+     "blueprintStep": 10,
+     "titleEn": "Submit for approval",
+     "titleAr": "التقديم للاعتماد",
+     "mode": "SYNC",
+     "kind": "WRITE_CFO",
+     "dependsOn": [
+      "analyse"
+     ],
+     "whyEn": "Moves the case to SUBMITTED.",
+     "whyAr": "نقل الدراسة إلى حالة «مقدّمة».",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "approval",
+     "blueprintStep": 10,
+     "titleEn": "Approve the investment",
+     "titleAr": "اعتماد الاستثمار",
+     "mode": "APPROVAL",
+     "kind": "WRITE_CFO",
+     "dependsOn": [
+      "submit",
+      "decisionPack"
+     ],
+     "whyEn": "Another person (not the preparer) approves the case.",
+     "whyAr": "يعتمد الدراسةَ شخصٌ آخر غير مُعدّها.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": true
+    },
+    {
+     "key": "milestones",
+     "blueprintStep": 10,
+     "titleEn": "Create the follow-up workflow",
+     "titleAr": "مراحل المتابعة",
+     "mode": "CONDITIONAL",
+     "kind": "WRITE_CFO",
+     "dependsOn": [
+      "approval"
+     ],
+     "whyEn": "Tracking tasks to confirm execution and review actual against the case.",
+     "whyAr": "مهام لتأكيد التنفيذ ومراجعة الفعلي مقابل الدراسة.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": true
+    }
+   ],
+   "allowedByPackage": true,
+   "automationLevel": "RECOMMEND"
+  },
+  {
+   "key": "supplier-payment-optimisation",
+   "letter": "G",
+   "blueprintId": null,
+   "version": "2026.2",
+   "titleEn": "Which suppliers should we pay, and when?",
+   "titleAr": "أي الموردين ندفع لهم، ومتى؟",
+   "objectiveEn": "Schedule open supplier bills against your cash buffer, optionally prepare one week as a proposed payment run, and get the plan signed off — payments stay with Payment Runs.",
+   "objectiveAr": "جدولة فواتير الموردين المفتوحة مقابل الحد الأدنى للنقد، وتجهيز أسبوع كدفعة مقترحة اختياريًا، واعتماد المقترح — يبقى الدفع في شاشة دفعات السداد.",
+   "departmentKey": "treasury",
+   "automationArea": "TREASURY",
+   "minPackage": "MANAGED",
+   "gatePolicy": "STEPS",
+   "highRisk": true,
+   "adminOnly": false,
+   "inputFields": [
+    {
+     "name": "dataDate",
+     "type": "date",
+     "required": false,
+     "labelEn": "Plan from (default today)",
+     "labelAr": "يبدأ المقترح من (الافتراضي اليوم)"
+    },
+    {
+     "name": "minimumBuffer",
+     "type": "decimal",
+     "required": false,
+     "labelEn": "Minimum cash buffer",
+     "labelAr": "الحد الأدنى للنقد"
+    },
+    {
+     "name": "criticalSupplierIds",
+     "type": "integerList",
+     "required": false,
+     "labelEn": "Critical suppliers (ids, paid first)",
+     "labelAr": "الموردون الحرجون (معرّفات، يُدفع لهم أولًا)"
+    },
+    {
+     "name": "createRunProposal",
+     "type": "boolean",
+     "required": false,
+     "labelEn": "Prepare one week as a proposed payment run",
+     "labelAr": "تجهيز أسبوع كدفعة سداد مقترحة",
+     "defaultValue": false
+    },
+    {
+     "name": "week",
+     "type": "integer",
+     "required": false,
+     "labelEn": "Plan week for the run",
+     "labelAr": "أسبوع الدفعة"
+    },
+    {
+     "name": "bankAccountId",
+     "type": "integer",
+     "required": false,
+     "labelEn": "Paying bank account (id)",
+     "labelAr": "الحساب البنكي الدافع (المعرّف)"
+    }
+   ],
+   "steps": [
+    {
+     "key": "plan",
+     "blueprintStep": null,
+     "titleEn": "Schedule open supplier bills",
+     "titleAr": "جدولة فواتير الموردين المفتوحة",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "Orders bills by due date and criticality under the cash buffer — read-only.",
+     "whyAr": "ترتيب الفواتير حسب الاستحقاق والأهمية مقابل الحد الأدنى للنقد — قراءة فقط.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "discountTerms",
+     "blueprintStep": null,
+     "titleEn": "Discounts & penalties",
+     "titleAr": "الخصومات والغرامات",
+     "mode": "SYNC",
+     "kind": "READ",
+     "dependsOn": [],
+     "whyEn": "States honestly that no discount terms exist to optimise.",
+     "whyAr": "بيان صريح بعدم وجود شروط خصم لتحسينها.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "runProposal",
+     "blueprintStep": null,
+     "titleEn": "Prepare a proposed payment run",
+     "titleAr": "تجهيز دفعة سداد مقترحة",
+     "mode": "CONDITIONAL",
+     "kind": "WRITE_OTHER",
+     "dependsOn": [
+      "plan"
+     ],
+     "whyEn": "Optional: one plan week becomes a PROPOSED run in Payment Runs — no payment, no journal; needs a passing integrity gate.",
+     "whyAr": "اختياري: يصبح أسبوع من المقترح دفعة مقترحة في دفعات السداد — دون دفع أو قيد؛ ويتطلب اجتياز بوابة السلامة.",
+     "accountingImpact": null,
+     "requiresGatePass": true,
+     "conditional": true
+    },
+    {
+     "key": "proposalReport",
+     "blueprintStep": null,
+     "titleEn": "Issue the plan proposal",
+     "titleAr": "إصدار مقترح السداد",
+     "mode": "SYNC",
+     "kind": "WRITE_CFO",
+     "dependsOn": [
+      "plan"
+     ],
+     "whyEn": "A hashed deliverable of the plan.",
+     "whyAr": "مخرج موقّع بالبصمة للمقترح.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "approval",
+     "blueprintStep": null,
+     "titleEn": "Sign off the plan",
+     "titleAr": "اعتماد المقترح",
+     "mode": "APPROVAL",
+     "kind": "READ",
+     "dependsOn": [
+      "proposalReport"
+     ],
+     "whyEn": "Another person signs off the plan; this approves no payment.",
+     "whyAr": "يعتمد شخص آخر المقترح؛ ولا يعتمد ذلك أي دفع.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    },
+    {
+     "key": "executionTracking",
+     "blueprintStep": null,
+     "titleEn": "Track execution",
+     "titleAr": "متابعة التنفيذ",
+     "mode": "ASYNC",
+     "kind": "READ",
+     "dependsOn": [
+      "approval"
+     ],
+     "whyEn": "Stays queued until an authorised user executes the run in Payment Runs.",
+     "whyAr": "يبقى في الانتظار حتى ينفّذ مستخدم مخوّل الدفعة من شاشة دفعات السداد.",
+     "accountingImpact": null,
+     "requiresGatePass": false,
+     "conditional": false
+    }
+   ],
+   "allowedByPackage": true,
+   "automationLevel": "RECOMMEND"
+  }
+ ]
+}

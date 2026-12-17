@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saudiaaaa/core/constants/app_strings.dart';
+import 'package:saudiaaaa/core/constants/demo_access.dart';
+import 'package:saudiaaaa/core/demo/demo_accounts.dart';
+import 'package:saudiaaaa/core/demo/demo_accounts_panel.dart';
+import 'package:saudiaaaa/core/demo/demo_mode.dart';
 import 'package:saudiaaaa/core/providers/locale_provider.dart';
 import 'package:saudiaaaa/core/theme/app_colors.dart';
 import 'package:saudiaaaa/core/theme/app_effects.dart';
@@ -14,6 +18,7 @@ import 'package:saudiaaaa/core/widgets/custom_text_field.dart';
 import 'package:saudiaaaa/core/widgets/glass_surface.dart';
 import 'package:saudiaaaa/core/widgets/premium_background.dart';
 import 'package:saudiaaaa/features/auth/domain/failures/auth_failure.dart';
+import 'package:saudiaaaa/features/auth/domain/policies/login_policy.dart';
 import 'package:saudiaaaa/features/auth/presentation/auth_failure_message.dart';
 import 'package:saudiaaaa/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:saudiaaaa/features/auth/presentation/cubit/auth_state.dart';
@@ -98,6 +103,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
       password: _passwordController.text,
       twoFactorCode: _needsCode ? _codeController.text.trim() : null,
     );
+  }
+
+  /// "Try the demo (CFO 360)": signs in to the public demo CFO account,
+  /// exactly as the website's demo button does.
+  Future<void> _tryDemo() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final cubit = context.read<AuthCubit>();
+    if (cubit.isLoading || _coolingDown) return;
+    await cubit.login(email: kDemoEmail, password: kDemoPassword);
+  }
+
+  /// Demo mode: signs in as one of the in-app sample accounts.
+  Future<void> _signInAsDemo(DemoAccount account) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final cubit = context.read<AuthCubit>();
+    if (cubit.isLoading || _coolingDown) return;
+    // Not copied into the form: signing in replaces the screen at once.
+    await cubit.login(email: account.email, password: kDemoAccountPassword);
   }
 
   void _startCooldown() {
@@ -277,11 +300,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                                   ],
                                                   autocorrect: false,
                                                   enableSuggestions: false,
+                                                  // Locally the sample
+                                                  // accounts (@demo.plans)
+                                                  // can be typed in too.
                                                   validator: (value) =>
-                                                      Validators.email(
-                                                        value,
-                                                        isArabic: isArabic,
-                                                      ),
+                                                      kDemoMode &&
+                                                              isDemoSignInAddress(
+                                                                value,
+                                                              )
+                                                          ? null
+                                                          : Validators
+                                                              .loginEmail(
+                                                                value,
+                                                                isArabic:
+                                                                    isArabic,
+                                                              ),
                                                   ),
                                                 ),
                                                 const SizedBox(
@@ -307,12 +340,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                                     AutofillHints.password,
                                                   ],
                                                   validator: (value) =>
-                                                      Validators.password(
+                                                      Validators.loginPassword(
                                                         value,
                                                         isArabic: isArabic,
                                                       ),
                                                   ),
                                                 ),
+                                                // Locally, any address that
+                                                // meets the rule signs in:
+                                                // state the rule instead of
+                                                // making people guess it.
+                                                if (kDemoMode && !_needsCode) ...[
+                                                  const SizedBox(
+                                                    height: AppSpacing.sm,
+                                                  ),
+                                                  _LoginRuleHint(
+                                                    isArabic: isArabic,
+                                                  ),
+                                                ],
                                                 if (_needsCode) ...[
                                                   const SizedBox(
                                                     height: AppSpacing.md,
@@ -403,6 +448,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                         ],
                                       ),
                                     ),
+                                    if (kDemoMode) ...[
+                                      const SizedBox(height: AppSpacing.lg),
+                                      DemoAccountsPanel(
+                                        isArabic: isArabic,
+                                        enabled: !isLoading && !_coolingDown,
+                                        onPick: _signInAsDemo,
+                                      ),
+                                    ] else if (kEnableDemoLogin) ...[
+                                      const SizedBox(height: AppSpacing.lg),
+                                      _DemoAccessCard(
+                                        isArabic: isArabic,
+                                        enabled: !isLoading && !_coolingDown,
+                                        onPressed: _tryDemo,
+                                      ),
+                                    ],
                                     const SizedBox(height: AppSpacing.xl),
                                     if (kEnableSelfSignup)
                                       Row(
@@ -448,6 +508,87 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           ),
         ),
       ),
+    );
+  }
+}
+
+/// One line under the form stating the sign-in rule of [LoginPolicy].
+class _LoginRuleHint extends StatelessWidget {
+  const _LoginRuleHint({required this.isArabic});
+
+  final bool isArabic;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final rule = AppStrings.loginRuleHint(
+      isArabic,
+      LoginPolicy.allowedEmailDomain,
+      LoginPolicy.minPasswordLength,
+    );
+    final testAccounts = isArabic
+        ? 'أو بأحد حسابات التجربة بالأسفل، مثل owner@demo.plans وكلمة المرور '
+            '$kDemoAccountPassword.'
+        : 'Or with a test account below, e.g. owner@demo.plans with the '
+            'password $kDemoAccountPassword.';
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(Icons.info_outline_rounded, size: 16, color: colors.textTertiary),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
+          child: Text(
+            '$rule $testAccounts',
+            style: TextStyle(
+              color: colors.textSecondary,
+              fontSize: 12,
+              height: 1.4,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The demo entry, mirroring the website's "جرّب النسخة التجريبية" card.
+class _DemoAccessCard extends StatelessWidget {
+  const _DemoAccessCard({
+    required this.isArabic,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  final bool isArabic;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CustomPrimaryButton(
+          label: isArabic
+              ? 'جرّب النسخة التجريبية (CFO 360)'
+              : 'Try the demo (CFO 360)',
+          icon: Icons.account_balance_outlined,
+          variant: ButtonVariant.ghost,
+          onPressed: enabled ? onPressed : null,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          isArabic
+              ? 'يدخلك بصفة المدير المالي لشركة مقاولات نموذجية — فحوصات رقابية '
+                  'حية على دفاترها، والخزينة، والارتباطات، وحزم مجلس الإدارة، '
+                  'وغرفة البيانات المالية.'
+              : 'Signs you in as the CFO of a sample contracting company — live '
+                  'control checks on its books, treasury, commitments, board '
+                  'packs and the financial data room.',
+          style: TextStyle(color: colors.textSecondary, fontSize: 12),
+        ),
+      ],
     );
   }
 }

@@ -1,0 +1,111 @@
+{
+ "asOf": "2026-10-29T15:37:01.814Z",
+ "company": {
+  "name": "شركة الرياض للمقاولات العامة (تجريبي)",
+  "nameAr": "شركة الرياض للمقاولات العامة (تجريبي)",
+  "currency": "SAR"
+ },
+ "package": {
+  "code": "ENTERPRISE",
+  "nameEn": "Enterprise Finance Office",
+  "nameAr": "المكتب المالي المؤسسي"
+ },
+ "onboarding": {
+  "status": "SUBMITTED",
+  "completedSections": 6,
+  "totalSections": 6
+ },
+ "services": {
+  "total": 64,
+  "active": 14,
+  "paused": 0,
+  "availableInPackage": 64
+ },
+ "pending": {
+  "engagementsByStatus": {
+   "value": {},
+   "reason": null
+  },
+  "tasksByStatus": {
+   "value": {},
+   "reason": null
+  },
+  "deliverablesByStatus": {
+   "value": {},
+   "reason": null
+  }
+ },
+ "figures": [
+  {
+   "key": "cashPosition",
+   "labelEn": "Cash at bank (book)",
+   "labelAr": "النقد في البنوك (دفتري)",
+   "currency": "SAR",
+   "source": {
+    "service": "readBankCashPosition",
+    "route": "/finance/treasury/cockpit",
+    "ids": []
+   },
+   "asOf": "2026-10-29T15:37:01.814Z",
+   "caveatsEn": [],
+   "caveatsAr": [],
+   "value": null,
+   "basis": "GL_POSTED_BASE_BALANCE",
+   "reason": "NO_BANK_ACCOUNTS"
+  },
+  {
+   "key": "arOutstanding",
+   "labelEn": "Receivables outstanding",
+   "labelAr": "الذمم المدينة القائمة",
+   "currency": "SAR",
+   "source": {
+    "service": "AccountingService.getAgedReceivables",
+    "route": "/accounting/aged-receivables"
+   },
+   "asOf": "2026-10-29T15:37:01.814Z",
+   "basis": "OPEN_DOCUMENTS_CURRENT_STATUS",
+   "caveatsEn": [
+    "Open documents at their current status and paid amount (the ageing report is not a historical as-of view).",
+    "Does not tie to the ledger control account — see the ageing report for the difference."
+   ],
+   "caveatsAr": [
+    "المستندات المفتوحة بحالتها ومبالغها المسددة الحالية (تقرير الأعمار ليس عرضًا تاريخيًا في تاريخ محدد).",
+    "لا يطابق الحساب الرقابي في الأستاذ العام — راجع تقرير الأعمار للاطلاع على الفرق."
+   ],
+   "value": "7357631.00",
+   "reason": null,
+   "tieOut": {
+    "code": "UNEXPLAINED_DIFFERENCE",
+    "tied": false,
+    "residualDifference": "-6555.00"
+   }
+  },
+  {
+   "key": "apOutstanding",
+   "labelEn": "Payables outstanding",
+   "labelAr": "الذمم الدائنة القائمة",
+   "currency": "SAR",
+   "source": {
+    "service": "AccountingService.getAgedPayables",
+    "route": "/accounting/aged-payables"
+   },
+   "asOf": "2026-10-29T15:37:01.814Z",
+   "basis": "OPEN_DOCUMENTS_CURRENT_STATUS",
+   "caveatsEn": [
+    "Open documents at their current status and paid amount (the ageing report is not a historical as-of view).",
+    "Does not tie to the ledger control account — see the ageing report for the difference."
+   ],
+   "caveatsAr": [
+    "المستندات المفتوحة بحالتها ومبالغها المسددة الحالية (تقرير الأعمار ليس عرضًا تاريخيًا في تاريخ محدد).",
+    "لا يطابق الحساب الرقابي في الأستاذ العام — راجع تقرير الأعمار للاطلاع على الفرق."
+   ],
+   "value": "2497380.50",
+   "reason": null,
+   "tieOut": {
+    "code": "UNEXPLAINED_DIFFERENCE",
+    "tied": false,
+    "residualDifference": "5400.00"
+   }
+  }
+ ]
+}

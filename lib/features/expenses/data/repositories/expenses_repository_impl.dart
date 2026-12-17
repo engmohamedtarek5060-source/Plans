@@ -1,4 +1,5 @@
 import 'package:saudiaaaa/core/network/api_config.dart';
+import 'package:saudiaaaa/core/network/api_exception.dart';
 import 'package:saudiaaaa/core/network/api_service.dart';
 import 'package:saudiaaaa/features/expenses/data/models/employee_option_model.dart';
 import 'package:saudiaaaa/features/expenses/data/models/expense_model.dart';
@@ -17,7 +18,33 @@ class ExpensesRepositoryImpl implements ExpensesRepository {
   Future<List<Expense>> getExpenses() async {
     final rows = await _api.getList(ApiEndpoints.expenseClaims);
     return rows.map(ExpenseModel.fromJson).toList()
-      ..sort((a, b) => b.date.compareTo(a.date));
+      ..sort((a, b) {
+        final byDate = b.date.compareTo(a.date);
+        return byDate != 0
+            ? byDate
+            : (b.recordId ?? 0).compareTo(a.recordId ?? 0);
+      });
+  }
+
+  @override
+  Future<Expense> getExpense(int id) async {
+    try {
+      return ExpenseModel.fromJson(
+        await _api.getObject(ApiEndpoints.expenseClaim(id)),
+      );
+    } on ApiException catch (e) {
+      // A deployment without the single-claim route still lists claims with
+      // their lines: read it from there.
+      if (e.kind != ApiErrorKind.notFound &&
+          e.kind != ApiErrorKind.badResponse) {
+        rethrow;
+      }
+      final all = await getExpenses();
+      for (final expense in all) {
+        if (expense.recordId == id) return expense;
+      }
+      rethrow;
+    }
   }
 
   @override
@@ -34,8 +61,31 @@ class ExpensesRepositoryImpl implements ExpensesRepository {
   }
 
   @override
-  Future<void> createExpense(NewExpense expense) => _api.post(
-        ApiEndpoints.expenseClaims,
-        body: NewExpensePayload.toJson(expense),
-      );
+  Future<void> createExpense(
+    NewExpense expense, {
+    String? idempotencyKey,
+  }) async {
+    await _api.postObject(
+      ApiEndpoints.expenseClaims,
+      body: NewExpensePayload.toJson(expense),
+      idempotencyKey: idempotencyKey,
+    );
+  }
+
+  @override
+  Future<void> decide(
+    int id,
+    ExpenseDecision decision, {
+    String? reason,
+    required String idempotencyKey,
+  }) async {
+    final trimmed = reason?.trim();
+    await _api.postObject(
+      ApiEndpoints.expenseClaimAction(id, decision.verb),
+      body: <String, dynamic>{
+        if (trimmed != null && trimmed.isNotEmpty) 'reason': trimmed,
+      },
+      idempotencyKey: idempotencyKey,
+    );
+  }
 }

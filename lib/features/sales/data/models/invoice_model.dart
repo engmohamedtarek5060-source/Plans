@@ -1,3 +1,4 @@
+import 'package:saudiaaaa/core/access/document_state.dart';
 import 'package:saudiaaaa/core/utils/json_parse.dart';
 import 'package:saudiaaaa/features/sales/domain/entities/invoice.dart';
 
@@ -43,6 +44,7 @@ class InvoiceModel {
       amount: total,
       status: statusFor(rawStatus: rawStatus, total: total, paid: paid, dueDate: dueDate),
       itemCount: lines.length,
+      documentState: DocumentState.fromApi(rawStatus),
     );
   }
 

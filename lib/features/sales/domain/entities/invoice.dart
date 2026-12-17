@@ -1,3 +1,5 @@
+import 'package:saudiaaaa/core/access/document_state.dart';
+
 enum InvoiceStatus { paid, pending, overdue }
 
 class Invoice {
@@ -10,7 +12,11 @@ class Invoice {
     required this.amount,
     required this.status,
     required this.itemCount,
+    this.documentState = DocumentState.unknown,
   });
+
+  /// Where the invoice is in draft → submitted → approved → posted.
+  final DocumentState documentState;
 
   /// Numeric backend id, used to fetch the detail (`/sales/invoices/{rawId}`).
   final int rawId;

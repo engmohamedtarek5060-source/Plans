@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saudiaaaa/core/access/erp_catalog.dart';
 import 'package:saudiaaaa/core/constants/app_strings.dart';
 import 'package:saudiaaaa/core/providers/locale_provider.dart';
 import 'package:saudiaaaa/core/responsive/responsive.dart';
@@ -8,6 +9,7 @@ import 'package:saudiaaaa/core/theme/app_spacing.dart';
 import 'package:saudiaaaa/core/utils/error_message.dart';
 import 'package:saudiaaaa/core/utils/formatters.dart';
 import 'package:saudiaaaa/core/widgets/app_card.dart';
+import 'package:saudiaaaa/core/widgets/app_chip.dart';
 import 'package:saudiaaaa/core/widgets/custom_text_field.dart';
 import 'package:saudiaaaa/core/widgets/empty_state.dart';
 import 'package:saudiaaaa/core/widgets/error_state.dart';
@@ -16,7 +18,14 @@ import 'package:saudiaaaa/core/widgets/screen_header.dart';
 import 'package:saudiaaaa/core/widgets/skeleton_loader.dart';
 import 'package:saudiaaaa/core/widgets/status_badge.dart';
 import 'package:saudiaaaa/features/inventory/domain/entities/product.dart';
+import 'package:saudiaaaa/features/inventory/domain/entities/stock_movement.dart';
+import 'package:saudiaaaa/features/inventory/domain/entities/unit_of_measure.dart';
 import 'package:saudiaaaa/features/inventory/presentation/controllers/inventory_controller.dart';
+import 'package:saudiaaaa/features/inventory/presentation/inventory_strings.dart';
+import 'package:saudiaaaa/features/inventory/presentation/screens/product_detail_screen.dart';
+import 'package:saudiaaaa/features/inventory/presentation/screens/stock_entry_composer_screen.dart';
+import 'package:saudiaaaa/features/inventory/presentation/screens/stock_movements_screen.dart';
+import 'package:saudiaaaa/features/shell/presentation/erp_actions.dart';
 
 class InventoryScreen extends ConsumerStatefulWidget {
   const InventoryScreen({super.key});
@@ -90,6 +99,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                         wide: columns > 1,
                         colors: colors,
                       ),
+                      const SizedBox(height: AppSpacing.md),
+                      _InventoryActions(isArabic: isArabic),
                       const SizedBox(height: AppSpacing.lg),
                       CustomTextField(
                         controller: _searchController,
@@ -98,6 +109,32 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                         onChanged: ref
                             .read(inventoryControllerProvider.notifier)
                             .setSearch,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            for (final filter in StockFilter.values) ...[
+                              AppChip(
+                                label: switch (filter) {
+                                  StockFilter.all =>
+                                    InventoryStrings.all(isArabic),
+                                  StockFilter.low =>
+                                    InventoryStrings.low(isArabic),
+                                  StockFilter.out =>
+                                    InventoryStrings.out(isArabic),
+                                },
+                                count: state.count(filter),
+                                isSelected: state.filter == filter,
+                                onTap: () => ref
+                                    .read(inventoryControllerProvider.notifier)
+                                    .setFilter(filter),
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                            ],
+                          ],
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ]),
@@ -257,14 +294,25 @@ class _ProductCard extends StatelessWidget {
       StockStatus.lowStock => colors.warning,
       StockStatus.outOfStock => colors.error,
     };
-    final statusLabel = switch (product.status) {
-      StockStatus.inStock => isArabic ? 'متوفر' : 'In stock',
-      StockStatus.lowStock => isArabic ? 'منخفض' : 'Low',
-      StockStatus.outOfStock => isArabic ? 'نفد' : 'Out',
-    };
+    final statusLabel = !product.tracksStock
+        ? InventoryStrings.service(isArabic)
+        : switch (product.status) {
+            StockStatus.inStock => InventoryStrings.inStock(isArabic),
+            StockStatus.lowStock => InventoryStrings.low(isArabic),
+            StockStatus.outOfStock => InventoryStrings.out(isArabic),
+          };
+    final badgeColor = product.tracksStock ? statusColor : colors.kpiBalance;
     final iconSize = dense ? 40.0 : 44.0;
+    final id = product.numericId;
 
     return AppCard(
+      onTap: id == null
+          ? null
+          : () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ProductDetailScreen(productId: id),
+                ),
+              ),
       padding: EdgeInsets.all(dense ? AppSpacing.sm : AppSpacing.md),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,7 +384,10 @@ class _ProductCard extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerEnd,
                   child: Text(
-                    '${product.quantity}',
+                    product.tracksStock
+                        ? '${product.quantity} '
+                            '${UnitOfMeasure.labelFor(product.unitOfMeasure, isArabic)}'
+                        : '—',
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: colors.textPrimary,
@@ -350,7 +401,7 @@ class _ProductCard extends StatelessWidget {
                   alignment: AlignmentDirectional.centerEnd,
                   child: StatusBadge(
                     label: statusLabel,
-                    color: statusColor,
+                    color: badgeColor,
                     compact: true,
                   ),
                 ),
@@ -359,6 +410,125 @@ class _ProductCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Add stock / issue stock / new product / the register — each shown only
+/// when the policy allows it and a screen for it is registered.
+class _InventoryActions extends ConsumerWidget {
+  const _InventoryActions({required this.isArabic});
+
+  final bool isArabic;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = context.appColors;
+    final canMove =
+        canOfferErpAction(ref, ErpEntity.stockMovement, ErpAction.create);
+    final canAddProduct =
+        canOfferErpAction(ref, ErpEntity.product, ErpAction.create);
+    final canSeeRegister =
+        canOfferErpAction(ref, ErpEntity.stockMovement, ErpAction.list);
+
+    final actions = <(IconData, String, Color, VoidCallback)>[
+      if (canMove)
+        (
+          Icons.move_to_inbox_rounded,
+          InventoryStrings.addStock(isArabic),
+          colors.success,
+          () => openErpAction(
+                context,
+                ref,
+                ErpEntity.stockMovement,
+                ErpAction.create,
+                isArabic: isArabic,
+              ),
+        ),
+      if (canMove)
+        (
+          Icons.outbox_rounded,
+          InventoryStrings.issueStock(isArabic),
+          colors.error,
+          // Same composer as "add stock", opened on the issue side.
+          () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const StockEntryComposerScreen(
+                    initialType: StockMovementType.stockOut,
+                  ),
+                ),
+              ),
+        ),
+      if (canAddProduct)
+        (
+          Icons.add_box_outlined,
+          InventoryStrings.newProduct(isArabic),
+          AppColors.brandPrimary,
+          () => openErpAction(
+                context,
+                ref,
+                ErpEntity.product,
+                ErpAction.create,
+                isArabic: isArabic,
+              ),
+        ),
+      if (canSeeRegister)
+        (
+          Icons.swap_vert_rounded,
+          InventoryStrings.movementsShort(isArabic),
+          colors.kpiBalance,
+          () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const StockMovementsScreen(),
+                ),
+              ),
+        ),
+    ];
+    if (actions.isEmpty) return const SizedBox.shrink();
+
+    return Row(
+      children: [
+        for (var i = 0; i < actions.length; i++) ...[
+          if (i > 0) const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: AppCard(
+              onTap: actions[i].$4,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xs,
+                vertical: AppSpacing.sm,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.xs),
+                    decoration: BoxDecoration(
+                      color: actions[i].$3.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(AppSpacing.chipRadius),
+                    ),
+                    child: Icon(actions[i].$1, color: actions[i].$3, size: 22),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  // Shrinks rather than cuts a label off on narrow phones.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      actions[i].$2,
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:saudiaaaa/app.dart';
+import 'package:saudiaaaa/core/demo/demo_database.dart';
+import 'package:saudiaaaa/core/demo/demo_mode.dart';
 import 'package:saudiaaaa/core/di/app_bloc_providers.dart';
 import 'package:saudiaaaa/core/di/app_dependencies.dart';
 import 'package:saudiaaaa/features/settings/data/repositories/settings_repository_impl.dart';
@@ -23,6 +25,17 @@ Future<void> main() async {
       statusBarColor: Colors.transparent,
     ),
   );
+
+  // Local mode keeps its company on the device: load it before the first
+  // request so a returning user finds everything they entered. Bounded, so a
+  // stuck storage plugin costs a few seconds and a fresh sample company, never
+  // a hung splash.
+  if (kDemoMode) {
+    await DemoDatabase.instance.open().timeout(
+          const Duration(seconds: 4),
+          onTimeout: () => false,
+        );
+  }
 
   final dependencies = AppDependencies.create();
 

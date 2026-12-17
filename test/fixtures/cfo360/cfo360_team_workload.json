@@ -1,0 +1,211 @@
+{
+ "asOf": "2026-10-29T15:39:38.851Z",
+ "totalOpenTasks": 0,
+ "departments": [
+  {
+   "departmentKey": "office",
+   "nameEn": "Office of the CFO",
+   "nameAr": "مكتب المدير المالي",
+   "open": 0,
+   "inProgress": 0,
+   "blocked": 0,
+   "overdue": 0,
+   "dueSoon": 0,
+   "critical": 0,
+   "roles": [
+    {
+     "roleKey": "VIRTUAL_CFO",
+     "nameEn": "Virtual CFO",
+     "nameAr": "المدير المالي الافتراضي",
+     "open": 0,
+     "inProgress": 0,
+     "blocked": 0,
+     "overdue": 0,
+     "dueSoon": 0,
+     "critical": 0
+    }
+   ]
+  },
+  {
+   "departmentKey": "accounting",
+   "nameEn": "Accounting & Controllership",
+   "nameAr": "المحاسبة والرقابة المالية",
+   "open": 0,
+   "inProgress": 0,
+   "blocked": 0,
+   "overdue": 0,
+   "dueSoon": 0,
+   "critical": 0,
+   "roles": [
+    {
+     "roleKey": "FINANCIAL_CONTROLLER",
+     "nameEn": "Financial Controller",
+     "nameAr": "المراقب المالي",
+     "open": 0,
+     "inProgress": 0,
+     "blocked": 0,
+     "overdue": 0,
+     "dueSoon": 0,
+     "critical": 0
+    },
+    {
+     "roleKey": "GENERAL_ACCOUNTANT",
+     "nameEn": "General Accountant",
+     "nameAr": "المحاسب العام",
+     "open": 0,
+     "inProgress": 0,
+     "blocked": 0,
+     "overdue": 0,
+     "dueSoon": 0,
+     "critical": 0
+    }
+   ]
+  },
+  {
+   "departmentKey": "treasury",
+   "nameEn": "Treasury & Working Capital",
+   "nameAr": "الخزينة ورأس المال العامل",
+   "open": 0,
+   "inProgress": 0,
+   "blocked": 0,
+   "overdue": 0,
+   "dueSoon": 0,
+   "critical": 0,
+   "roles": [
+    {
+     "roleKey": "TREASURY_MANAGER",
+     "nameEn": "Treasury Manager",
+     "nameAr": "مدير الخزينة",
+     "open": 0,
+     "inProgress": 0,
+     "blocked": 0,
+     "overdue": 0,
+     "dueSoon": 0,
+     "critical": 0
+    }
+   ]
+  },
+  {
+   "departmentKey": "fpa",
+   "nameEn": "Financial Planning & Analysis",
+   "nameAr": "التخطيط والتحليل المالي",
+   "open": 0,
+   "inProgress": 0,
+   "blocked": 0,
+   "overdue": 0,
+   "dueSoon": 0,
+   "critical": 0,
+   "roles": [
+    {
+     "roleKey": "FPA_MANAGER",
+     "nameEn": "FP&A Manager",
+     "nameAr": "مدير التخطيط والتحليل المالي",
+     "open": 0,
+     "inProgress": 0,
+     "blocked": 0,
+     "overdue": 0,
+     "dueSoon": 0,
+     "critical": 0
+    }
+   ]
+  },
+  {
+   "departmentKey": "tax",
+   "nameEn": "Tax & Compliance Operations",
+   "nameAr": "العمليات الضريبية والالتزام",
+   "open": 0,
+   "inProgress": 0,
+   "blocked": 0,
+   "overdue": 0,
+   "dueSoon": 0,
+   "critical": 0,
+   "roles": [
+    {
+     "roleKey": "TAX_SPECIALIST",
+     "nameEn": "Tax Specialist",
+     "nameAr": "أخصائي الضرائب",
+     "open": 0,
+     "inProgress": 0,
+     "blocked": 0,
+     "overdue": 0,
+     "dueSoon": 0,
+     "critical": 0
+    }
+   ]
+  },
+  {
+   "departmentKey": "cost",
+   "nameEn": "Cost & Profitability Advisory",
+   "nameAr": "استشارات التكاليف والربحية",
+   "open": 0,
+   "inProgress": 0,
+   "blocked": 0,
+   "overdue": 0,
+   "dueSoon": 0,
+   "critical": 0,
+   "roles": [
+    {
+     "roleKey": "COST_ANALYST",
+     "nameEn": "Cost & Profitability Analyst",
+     "nameAr": "محلل التكاليف والربحية",
+     "open": 0,
+     "inProgress": 0,
+     "blocked": 0,
+     "overdue": 0,
+     "dueSoon": 0,
+     "critical": 0
+    }
+   ]
+  },
+  {
+   "departmentKey": "corpfin",
+   "nameEn": "Corporate Finance & Investment",
+   "nameAr": "تمويل الشركات والاستثمار",
+   "open": 0,
+   "inProgress": 0,
+   "blocked": 0,
+   "overdue": 0,
+   "dueSoon": 0,
+   "critical": 0,
+   "roles": [
+    {
+     "roleKey": "CORPORATE_FINANCE_ANALYST",
+     "nameEn": "Corporate Finance Analyst",
+     "nameAr": "محلل تمويل الشركات",
+     "open": 0,
+     "inProgress": 0,
+     "blocked": 0,
+     "overdue": 0,
+     "dueSoon": 0,
+     "critical": 0
+    }
+   ]
+  },
+  {
+   "departmentKey": "transformation",
+   "nameEn": "Finance Transformation",
+   "nameAr": "التحول المالي",
+   "open": 0,
+   "inProgress": 0,
+   "blocked": 0,
+   "overdue": 0,
+   "dueSoon": 0,
+   "critical": 0,
+   "roles": [
+    {
+     "roleKey": "FINANCE_SYSTEMS_LEAD",
+     "nameEn": "Finance Systems & Transformation Lead",
+     "nameAr": "قائد أنظمة المالية والتحول",
+     "open": 0,
+     "inProgress": 0,
+     "blocked": 0,
+     "overdue": 0,
+     "dueSoon": 0,
+     "critical": 0
+    }
+   ]
+  }
+ ],
+ "unknownRoles": [],
+ "assignees": []
+}

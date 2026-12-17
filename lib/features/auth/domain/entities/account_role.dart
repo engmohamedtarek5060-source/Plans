@@ -47,11 +47,23 @@ enum AccountRole {
   static AccountRole fromApi(String? value) {
     final normalized = value?.trim().toUpperCase() ?? '';
     if (normalized.isEmpty) return AccountRole.unknown;
+    final alias = _aliases[normalized];
+    if (alias != null) return alias;
     for (final role in known) {
       if (role.apiValue == normalized) return role;
     }
     return AccountRole.unknown;
   }
+
+  /// Role names the web app uses that map onto an existing role. The owner
+  /// flag itself is read separately (`AuthAccess.isOwner`).
+  static const Map<String, AccountRole> _aliases = {
+    'CFO': AccountRole.financeManager,
+    'CHIEF_FINANCIAL_OFFICER': AccountRole.financeManager,
+    'OWNER': AccountRole.admin,
+    'TENANT_OWNER': AccountRole.admin,
+    'TENANT_ADMIN': AccountRole.admin,
+  };
 
   /// Whether this build knows how to serve this role.
   bool get isSupported => this != AccountRole.unknown;

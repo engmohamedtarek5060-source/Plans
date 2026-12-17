@@ -15,6 +15,7 @@ import 'package:saudiaaaa/core/widgets/status_badge.dart';
 import 'package:saudiaaaa/features/sales/domain/entities/invoice.dart';
 import 'package:saudiaaaa/features/sales/domain/entities/invoice_detail.dart';
 import 'package:saudiaaaa/features/sales/presentation/controllers/sales_controller.dart';
+import 'package:saudiaaaa/features/sales/presentation/widgets/invoice_action_bar.dart';
 
 /// Full invoice as a single Plans-branded document sheet.
 class InvoiceDetailScreen extends ConsumerWidget {
@@ -33,6 +34,8 @@ class InvoiceDetailScreen extends ConsumerWidget {
     final locale = isArabic ? 'ar' : 'en';
     final asyncDetail = ref.watch(invoiceDetailProvider(invoiceId));
 
+    final loaded = asyncDetail.valueOrNull;
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
@@ -40,6 +43,11 @@ class InvoiceDetailScreen extends ConsumerWidget {
         elevation: 0,
         title: Text(AppStrings.invoiceDocument(isArabic)),
       ),
+      // Actions come from the AccessPolicy for this document's state, author
+      // and branch — never a fixed set of buttons.
+      bottomNavigationBar: loaded == null
+          ? null
+          : InvoiceActionBar(detail: loaded, isArabic: isArabic),
       body: PremiumBackground(
         child: SafeArea(
           child: asyncDetail.when(

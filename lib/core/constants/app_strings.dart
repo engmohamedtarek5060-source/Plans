@@ -191,6 +191,24 @@ abstract final class AppStrings {
   static String passwordTooShort(bool isArabic, int min) => isArabic
       ? 'كلمة المرور يجب أن تكون $min أحرف على الأقل'
       : 'Password must be at least $min characters';
+  /// The sign-in rule ("at least 8 letters or digits"), worded the way the
+  /// login screen states it.
+  static String loginPasswordTooShort(bool isArabic, int min) => isArabic
+      ? 'كلمة المرور يجب ألا تقل عن $min أحرف أو أرقام'
+      : 'Password must be at least $min letters or digits';
+
+  /// [domain] without the `@`. The LRM keeps "@" attached to the domain when
+  /// the sentence is laid out right-to-left.
+  static String emailMustUseDomain(bool isArabic, String domain) => isArabic
+      ? 'يجب أن ينتهي البريد الإلكتروني بـ ‎@$domain'
+      : 'Use an email address ending in @$domain';
+
+  /// Under the login form in local mode, so nobody has to guess the rule.
+  static String loginRuleHint(bool isArabic, String domain, int min) =>
+      isArabic
+          ? 'ادخل بأي بريد ‎@$domain وكلمة مرور لا تقل عن $min أحرف أو أرقام.'
+          : 'Sign in with any @$domain address and a password of at least '
+              '$min letters or digits.';
   static String passwordNeedsLettersAndNumbers(bool isArabic) => isArabic
       ? 'يجب أن تحتوي كلمة المرور على أحرف وأرقام'
       : 'Password must contain letters and numbers';

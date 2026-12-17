@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:saudiaaaa/core/access/access_providers.dart';
 import 'package:saudiaaaa/core/di/app_dependencies.dart';
 import 'package:saudiaaaa/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:saudiaaaa/features/auth/data/repositories/auth_repository_impl.dart';
@@ -39,7 +40,8 @@ class AppBlocProviders extends StatelessWidget {
           lazy: false,
         ),
       ],
-      child: child,
+      // Mirrors the signed-in user into Riverpod for the AccessPolicy.
+      child: SessionBridge(child: child),
     );
   }
 }

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saudiaaaa/core/access/access_policy.dart';
+import 'package:saudiaaaa/core/access/access_providers.dart';
+import 'package:saudiaaaa/core/access/erp_catalog.dart';
 import 'package:saudiaaaa/core/constants/app_strings.dart';
 import 'package:saudiaaaa/core/providers/locale_provider.dart';
 import 'package:saudiaaaa/core/responsive/responsive.dart';
@@ -38,6 +41,16 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
 
   static const _exitWindow = Duration(seconds: 2);
 
+  /// The tabs (by their index in [_screens]) this role may use: a
+  /// department login sees its own area only. Home and More are for all.
+  static List<int> _visibleTabs(AccessPolicy policy) => [
+        0,
+        if (policy.allows(ErpEntity.salesInvoice, ErpAction.list)) 1,
+        if (policy.allows(ErpEntity.product, ErpAction.list)) 2,
+        if (policy.allows(ErpEntity.bankAccount, ErpAction.list)) 3,
+        4,
+      ];
+
   DateTime? _lastHomeBackAt;
 
   void _handleBack(int currentIndex, bool isArabic) {
@@ -74,8 +87,39 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final currentIndex = ref.watch(shellIndexProvider);
+    final visibleTabs = _visibleTabs(ref.watch(accessPolicyProvider));
+    final selected = ref.watch(shellIndexProvider);
+    // A tab this role may not use (an action link, a role switch) lands on
+    // Home instead.
+    final currentIndex = visibleTabs.contains(selected) ? selected : 0;
     final isArabic = ref.watch(localeProvider.notifier).isArabic;
+    final allItems = [
+      BottomNavItem(
+        icon: Icons.grid_view_rounded,
+        activeIcon: Icons.grid_view_rounded,
+        label: AppStrings.navDashboard(isArabic),
+      ),
+      BottomNavItem(
+        icon: Icons.receipt_long_outlined,
+        activeIcon: Icons.receipt_long_rounded,
+        label: AppStrings.navSales(isArabic),
+      ),
+      BottomNavItem(
+        icon: Icons.inventory_2_outlined,
+        activeIcon: Icons.inventory_2_rounded,
+        label: AppStrings.navInventory(isArabic),
+      ),
+      BottomNavItem(
+        icon: Icons.account_balance_wallet_outlined,
+        activeIcon: Icons.account_balance_wallet_rounded,
+        label: AppStrings.navTreasury(isArabic),
+      ),
+      BottomNavItem(
+        icon: Icons.more_horiz_rounded,
+        activeIcon: Icons.more_horiz_rounded,
+        label: AppStrings.navMore(isArabic),
+      ),
+    ];
     final colors = context.appColors;
 
     return PopScope(
@@ -198,38 +242,16 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
           ),
         ),
         bottomNavigationBar: AnimatedBottomNav(
-          currentIndex: currentIndex,
-          onTap: (index) {
+          // The bar shows the visible tabs only; the provider keeps the full
+          // tab index, so action links (ShellTabTarget) stay valid.
+          currentIndex: visibleTabs.indexOf(currentIndex),
+          onTap: (position) {
             _lastHomeBackAt = null;
-            ref.read(shellIndexProvider.notifier).setIndex(index);
+            ref
+                .read(shellIndexProvider.notifier)
+                .setIndex(visibleTabs[position]);
           },
-          items: [
-            BottomNavItem(
-              icon: Icons.grid_view_rounded,
-              activeIcon: Icons.grid_view_rounded,
-              label: AppStrings.navDashboard(isArabic),
-            ),
-            BottomNavItem(
-              icon: Icons.receipt_long_outlined,
-              activeIcon: Icons.receipt_long_rounded,
-              label: AppStrings.navSales(isArabic),
-            ),
-            BottomNavItem(
-              icon: Icons.inventory_2_outlined,
-              activeIcon: Icons.inventory_2_rounded,
-              label: AppStrings.navInventory(isArabic),
-            ),
-            BottomNavItem(
-              icon: Icons.account_balance_wallet_outlined,
-              activeIcon: Icons.account_balance_wallet_rounded,
-              label: AppStrings.navTreasury(isArabic),
-            ),
-            BottomNavItem(
-              icon: Icons.more_horiz_rounded,
-              activeIcon: Icons.more_horiz_rounded,
-              label: AppStrings.navMore(isArabic),
-            ),
-          ],
+          items: [for (final tab in visibleTabs) allItems[tab]],
         ),
       ),
     );

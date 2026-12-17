@@ -27,7 +27,11 @@ import 'package:saudiaaaa/features/treasury/data/models/bank_account_model.dart'
 /// Skipped by default (see dart_test.yaml). Credentials and the target come
 /// from the environment, never from source — point it at a TEST company:
 ///
+/// `DEMO_MODE=false` is required: local mode is the default and would answer
+/// every request from the in-app backend instead of the server.
+///
 ///   flutter test test/api_integration_test.dart --run-skipped \
+///     --dart-define=DEMO_MODE=false \
 ///     --dart-define=API_BASE_URL=https://STAGING_HOST/api \
 ///     --dart-define=IT_EMAIL=TEST_ACCOUNT_EMAIL \
 ///     --dart-define=IT_PASSWORD=TEST_ACCOUNT_PASSWORD

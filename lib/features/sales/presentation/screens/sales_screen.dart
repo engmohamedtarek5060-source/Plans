@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saudiaaaa/core/access/erp_catalog.dart';
 import 'package:saudiaaaa/core/constants/app_strings.dart';
 import 'package:saudiaaaa/core/providers/locale_provider.dart';
 import 'package:saudiaaaa/core/theme/app_spacing.dart';
@@ -13,6 +14,7 @@ import 'package:saudiaaaa/core/widgets/skeleton_loader.dart';
 import 'package:saudiaaaa/features/sales/presentation/controllers/sales_controller.dart';
 import 'package:saudiaaaa/features/sales/presentation/screens/invoice_detail_screen.dart';
 import 'package:saudiaaaa/features/sales/presentation/widgets/invoice_card.dart';
+import 'package:saudiaaaa/features/shell/presentation/erp_actions.dart';
 
 class SalesScreen extends ConsumerStatefulWidget {
   const SalesScreen({super.key});
@@ -34,6 +36,16 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
   Widget build(BuildContext context) {
     final isArabic = ref.watch(localeProvider.notifier).isArabic;
     final asyncSales = ref.watch(salesControllerProvider);
+    // "Add" opens the Invoice Composer; this screen itself is the LIST.
+    final canCreate =
+        canOfferErpAction(ref, ErpEntity.salesInvoice, ErpAction.create);
+    void openComposer() => openErpAction(
+          context,
+          ref,
+          ErpEntity.salesInvoice,
+          ErpAction.create,
+          isArabic: isArabic,
+        );
 
     return asyncSales.when(
       loading: () => const Padding(
@@ -67,6 +79,13 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                   ScreenHeader(
                     title: AppStrings.salesTitle(isArabic),
                     subtitle: AppStrings.invoices(isArabic),
+                    trailing: canCreate
+                        ? FilledButton.icon(
+                            onPressed: openComposer,
+                            icon: const Icon(Icons.add_rounded),
+                            label: Text(AppStrings.newInvoice(isArabic)),
+                          )
+                        : null,
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   CustomTextField(
@@ -96,6 +115,9 @@ class _SalesScreenState extends ConsumerState<SalesScreen> {
                       title: AppStrings.emptyTitle(isArabic),
                       subtitle: AppStrings.emptySubtitle(isArabic),
                       icon: Icons.receipt_long_outlined,
+                      actionLabel:
+                          canCreate ? AppStrings.newInvoice(isArabic) : null,
+                      onAction: canCreate ? openComposer : null,
                     )
                   : RefreshIndicator(
                       onRefresh: () =>

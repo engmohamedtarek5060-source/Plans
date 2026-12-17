@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:saudiaaaa/core/access/access_providers.dart';
+import 'package:saudiaaaa/core/access/erp_catalog.dart';
+import 'package:saudiaaaa/core/access/erp_role.dart';
 import 'package:saudiaaaa/core/constants/app_strings.dart';
+import 'package:saudiaaaa/core/demo/demo_database.dart';
+import 'package:saudiaaaa/core/demo/demo_mode.dart';
 import 'package:saudiaaaa/core/providers/locale_provider.dart';
 import 'package:saudiaaaa/core/theme/app_colors.dart';
 import 'package:saudiaaaa/core/theme/app_effects.dart';
@@ -12,7 +17,15 @@ import 'package:saudiaaaa/core/widgets/screen_header.dart';
 import 'package:saudiaaaa/core/widgets/section_header.dart';
 import 'package:saudiaaaa/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:saudiaaaa/features/auth/presentation/cubit/auth_state.dart';
+import 'package:saudiaaaa/features/cfo360/presentation/cfo360_providers.dart';
+import 'package:saudiaaaa/features/cfo360/presentation/screens/cfo360_screen.dart';
+import 'package:saudiaaaa/features/expenses/domain/entities/expense_status.dart';
 import 'package:saudiaaaa/features/expenses/presentation/screens/expenses_screen.dart';
+import 'package:saudiaaaa/features/inventory/presentation/inventory_strings.dart';
+import 'package:saudiaaaa/features/pos/presentation/pos_strings.dart';
+import 'package:saudiaaaa/features/reports/presentation/reports_strings.dart';
+import 'package:saudiaaaa/features/reports/presentation/screens/reports_screen.dart';
+import 'package:saudiaaaa/features/shell/presentation/erp_actions.dart';
 
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
@@ -22,6 +35,27 @@ class MoreScreen extends ConsumerWidget {
     final isArabic = ref.watch(localeProvider.notifier).isArabic;
     final colors = context.appColors;
     final themeMode = ref.watch(themeModeProvider);
+    final cfoEnabled =
+        ref.watch(enabledModulesProvider).valueOrNull?.contains('cfo360') ??
+            false;
+    // Button → Policy → Composer, like every other action: a role that may
+    // not sell (accountant, viewer, HR) never sees the till.
+    final canSell =
+        canOfferErpAction(ref, ErpEntity.posSale, ErpAction.create);
+    final canSeeStockRegister =
+        canOfferErpAction(ref, ErpEntity.stockMovement, ErpAction.list);
+    final canSeeReports = ReportsScreen.isAvailable(ref);
+    final policy = ref.watch(accessPolicyProvider);
+    // Each tile shows only for a role that can use it: a department login
+    // sees its own area, not a row of greyed-out ones.
+    final canSeeExpenses =
+        canOfferErpAction(ref, ErpEntity.expenseClaim, ErpAction.list);
+    // Approvals: claims waiting for whoever may decide on them.
+    final canApprove =
+        policy.allows(ErpEntity.expenseClaim, ErpAction.approve);
+    // Wiping the sample company is for whoever runs it, not every login.
+    final canResetData = kDemoMode &&
+        (policy.role == ErpRole.owner || policy.role == ErpRole.admin);
 
     return ListView(
       physics: const BouncingScrollPhysics(
@@ -80,28 +114,95 @@ class MoreScreen extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         SectionHeader(title: isArabic ? 'العمليات' : 'Operations'),
-        _SettingsTile(
-          icon: Icons.receipt_long_outlined,
-          title: AppStrings.expensesTitle(isArabic),
-          subtitle: AppStrings.viewAll(isArabic),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const ExpensesScreen()),
+        if (canSell)
+          _SettingsTile(
+            icon: Icons.point_of_sale_rounded,
+            title: PosStrings.title(isArabic),
+            subtitle: PosStrings.subtitle(isArabic),
+            onTap: () => openErpAction(
+              context,
+              ref,
+              ErpEntity.posSale,
+              ErpAction.create,
+              isArabic: isArabic,
+            ),
           ),
-        ),
-        _SettingsTile(
-          icon: Icons.bar_chart_rounded,
-          title: isArabic ? 'التقارير' : 'Reports',
-          subtitle: isArabic ? 'قريباً' : 'Coming soon',
-          onTap: null,
-          enabled: false,
-        ),
-        _SettingsTile(
-          icon: Icons.checklist_rounded,
-          title: isArabic ? 'الموافقات' : 'Approvals',
-          subtitle: isArabic ? 'قريباً' : 'Coming soon',
-          onTap: null,
-          enabled: false,
-        ),
+        // Shown only when the company has the CFO 360 add-on, exactly as the
+        // website gates its menu on /system-builder/my-modules.
+        if (cfoEnabled)
+          _SettingsTile(
+            icon: Icons.account_balance_outlined,
+            title: isArabic ? 'CFO 360 — المكتب المالي' : 'CFO 360 — Finance office',
+            subtitle: isArabic
+                ? 'الضوابط، الخدمات، الفريق والارتباطات'
+                : 'Controls, services, team and engagements',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const Cfo360Screen()),
+            ),
+          ),
+        if (canSeeExpenses)
+          _SettingsTile(
+            icon: Icons.receipt_long_outlined,
+            title: AppStrings.expensesTitle(isArabic),
+            subtitle: isArabic
+                ? 'مطالبات المصروفات ببنودها واعتمادها'
+                : 'Expense claims, their lines and approval',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ExpensesScreen()),
+            ),
+          ),
+        if (canSeeStockRegister)
+          _SettingsTile(
+            icon: Icons.swap_vert_rounded,
+            title: InventoryStrings.movements(isArabic),
+            subtitle: InventoryStrings.registerSubtitle(isArabic),
+            onTap: () => openErpAction(
+              context,
+              ref,
+              ErpEntity.stockMovement,
+              ErpAction.list,
+              isArabic: isArabic,
+            ),
+          ),
+        if (canApprove)
+          _SettingsTile(
+            icon: Icons.checklist_rounded,
+            title: isArabic ? 'الموافقات' : 'Approvals',
+            subtitle: isArabic
+                ? 'مطالبات المصروفات بانتظار الاعتماد'
+                : 'Expense claims awaiting approval',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const ExpensesScreen(
+                  initialStatus: ExpenseStatus.pending,
+                ),
+              ),
+            ),
+          ),
+        if (canSeeReports)
+          _SettingsTile(
+            icon: Icons.bar_chart_rounded,
+            title: ReportsStrings.title(isArabic),
+            subtitle: ReportsStrings.tileSubtitle(isArabic),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ReportsScreen()),
+            ),
+          ),
+        if (canResetData) ...[
+          const SizedBox(height: AppSpacing.lg),
+          SectionHeader(title: isArabic ? 'البيانات' : 'Data'),
+          _SettingsTile(
+            icon: Icons.restart_alt_rounded,
+            title: isArabic
+                ? 'إعادة ضبط البيانات التجريبية'
+                : 'Reset the sample data',
+            subtitle: isArabic
+                ? 'يرجّع الشركة النموذجية لحالتها الأصلية'
+                : 'Puts the sample company back as it started',
+            onTap: () => _confirmReset(context, isArabic),
+            isDestructive: true,
+          ),
+        ],
         const SizedBox(height: AppSpacing.lg),
         SectionHeader(title: AppStrings.logout(isArabic)),
         _SettingsTile(
@@ -356,4 +457,39 @@ Future<void> _confirmLogout(BuildContext context, bool isArabic) async {
     ),
   );
   if (confirmed ?? false) await cubit.logout();
+}
+
+/// Local mode only: puts the sample company back as it was seeded, then signs
+/// out so every screen starts from the fresh data.
+Future<void> _confirmReset(BuildContext context, bool isArabic) async {
+  final cubit = context.read<AuthCubit>();
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(
+        isArabic ? 'إعادة ضبط البيانات؟' : 'Reset the sample data?',
+      ),
+      content: Text(
+        isArabic
+            ? 'كل ما أضفته على هذا الجهاز (فواتير، مخزون، مصروفات…) سيُحذف '
+                'وترجع الشركة النموذجية كما كانت. سيتم تسجيل خروجك.'
+            : 'Everything added on this device (invoices, stock, expenses…) '
+                'is removed and the sample company starts over. You will be '
+                'signed out.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(AppStrings.cancel(isArabic)),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(isArabic ? 'إعادة الضبط' : 'Reset'),
+        ),
+      ],
+    ),
+  );
+  if (!(confirmed ?? false)) return;
+  await DemoDatabase.instance.reset();
+  await cubit.logout();
 }

@@ -5,6 +5,8 @@ import 'package:saudiaaaa/features/expenses/presentation/controllers/add_expense
 import 'package:saudiaaaa/features/expenses/presentation/controllers/expenses_controller.dart';
 import 'package:saudiaaaa/features/inventory/presentation/controllers/inventory_controller.dart';
 import 'package:saudiaaaa/features/notifications/presentation/controllers/notifications_controller.dart';
+import 'package:saudiaaaa/features/pos/presentation/controllers/pos_controller.dart';
+import 'package:saudiaaaa/features/pos/presentation/controllers/pos_providers.dart';
 import 'package:saudiaaaa/features/sales/presentation/controllers/sales_controller.dart';
 import 'package:saudiaaaa/features/shell/presentation/providers/shell_provider.dart';
 import 'package:saudiaaaa/features/treasury/presentation/controllers/treasury_controller.dart';
@@ -28,6 +30,9 @@ void resetSessionState(WidgetRef ref) {
     ..invalidate(addExpenseControllerProvider)
     ..invalidate(unreadNotificationsProvider)
     ..invalidate(notificationsListProvider)
+    ..invalidate(posControllerProvider)
+    ..invalidate(posCatalogProvider)
+    ..invalidate(posTodaySalesProvider)
     ..invalidate(shellIndexProvider)
     ..invalidate(currencyProvider);
 }

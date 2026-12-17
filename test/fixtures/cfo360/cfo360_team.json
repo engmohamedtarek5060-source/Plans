@@ -1,0 +1,308 @@
+{
+ "asOf": "2026-10-29T15:39:38.849Z",
+ "disclosureEn": "These are software roles, not people. A role is covered by a person only when one of your own users is assigned to it; otherwise its work is software-prepared and labelled so.",
+ "disclosureAr": "هذه أدوار برمجية وليست أشخاصًا. لا يغطي الدورَ شخصٌ إلا إذا عُيّن له أحد مستخدمي شركتك؛ وإلا فإن عمله مُعدّ آليًا ويُوسم بذلك.",
+ "roles": [
+  {
+   "roleKey": "VIRTUAL_CFO",
+   "nameEn": "Virtual CFO",
+   "nameAr": "المدير المالي الافتراضي",
+   "departmentKey": "office",
+   "departmentNameEn": "Office of the CFO",
+   "departmentNameAr": "مكتب المدير المالي",
+   "responsibilitiesEn": [
+    "Executive briefs and board reporting",
+    "Financial strategy and targets",
+    "Decision support and risk oversight",
+    "Final escalation point for the virtual team"
+   ],
+   "responsibilitiesAr": [
+    "الملخصات التنفيذية وتقارير مجلس الإدارة",
+    "الاستراتيجية المالية والمستهدفات",
+    "دعم القرار والإشراف على المخاطر",
+    "نقطة التصعيد النهائية للفريق الافتراضي"
+   ],
+   "automationCeiling": "RECOMMEND",
+   "escalationRoleKey": null,
+   "isSoftwareRole": true,
+   "noteEn": "A software role, not a person. Assign one of your own users to cover it, or it runs as software only.",
+   "noteAr": "دور برمجي وليس شخصًا. عيّن أحد مستخدمي شركتك لتغطيته، وإلا يعمل بوصفه برنامجًا فقط.",
+   "automationLevel": null,
+   "assignedUser": null,
+   "assignmentInactiveUser": false,
+   "queue": {
+    "open": 0,
+    "inProgress": 0,
+    "blocked": 0,
+    "overdue": 0
+   },
+   "ownedEngagements": 0
+  },
+  {
+   "roleKey": "FINANCIAL_CONTROLLER",
+   "nameEn": "Financial Controller",
+   "nameAr": "المراقب المالي",
+   "departmentKey": "accounting",
+   "departmentNameEn": "Accounting & Controllership",
+   "departmentNameAr": "المحاسبة والرقابة المالية",
+   "responsibilitiesEn": [
+    "Month-end close and financial statements",
+    "Review of journals and adjustments",
+    "Consolidation and audit readiness"
+   ],
+   "responsibilitiesAr": [
+    "الإقفال الشهري والقوائم المالية",
+    "مراجعة القيود والتسويات",
+    "التوحيد والجاهزية للمراجعة"
+   ],
+   "automationCeiling": "ASSISTED",
+   "escalationRoleKey": "VIRTUAL_CFO",
+   "isSoftwareRole": true,
+   "noteEn": "A software role, not a person. Assign one of your own users to cover it, or it runs as software only.",
+   "noteAr": "دور برمجي وليس شخصًا. عيّن أحد مستخدمي شركتك لتغطيته، وإلا يعمل بوصفه برنامجًا فقط.",
+   "automationLevel": null,
+   "assignedUser": null,
+   "assignmentInactiveUser": false,
+   "queue": {
+    "open": 0,
+    "inProgress": 0,
+    "blocked": 0,
+    "overdue": 0
+   },
+   "ownedEngagements": 0
+  },
+  {
+   "roleKey": "GENERAL_ACCOUNTANT",
+   "nameEn": "General Accountant",
+   "nameAr": "المحاسب العام",
+   "departmentKey": "accounting",
+   "departmentNameEn": "Accounting & Controllership",
+   "departmentNameAr": "المحاسبة والرقابة المالية",
+   "responsibilitiesEn": [
+    "Bank and sub-ledger reconciliations",
+    "Fixed-asset and inventory accounting",
+    "Close checklist execution"
+   ],
+   "responsibilitiesAr": [
+    "تسويات البنوك والدفاتر المساعدة",
+    "محاسبة الأصول الثابتة والمخزون",
+    "تنفيذ قائمة مهام الإقفال"
+   ],
+   "automationCeiling": "AUTOPILOT",
+   "escalationRoleKey": "FINANCIAL_CONTROLLER",
+   "isSoftwareRole": true,
+   "noteEn": "A software role, not a person. Assign one of your own users to cover it, or it runs as software only.",
+   "noteAr": "دور برمجي وليس شخصًا. عيّن أحد مستخدمي شركتك لتغطيته، وإلا يعمل بوصفه برنامجًا فقط.",
+   "automationLevel": null,
+   "assignedUser": null,
+   "assignmentInactiveUser": false,
+   "queue": {
+    "open": 0,
+    "inProgress": 0,
+    "blocked": 0,
+    "overdue": 0
+   },
+   "ownedEngagements": 0
+  },
+  {
+   "roleKey": "TREASURY_MANAGER",
+   "nameEn": "Treasury Manager",
+   "nameAr": "مدير الخزينة",
+   "departmentKey": "treasury",
+   "departmentNameEn": "Treasury & Working Capital",
+   "departmentNameAr": "الخزينة ورأس المال العامل",
+   "responsibilitiesEn": [
+    "Daily cash position and 13-week forecast",
+    "Collections and supplier payment planning",
+    "Facilities, covenants and FX exposure"
+   ],
+   "responsibilitiesAr": [
+    "المركز النقدي اليومي وتنبؤ الثلاثة عشر أسبوعًا",
+    "التحصيل وتخطيط مدفوعات الموردين",
+    "التسهيلات والتعهدات والتعرض لأسعار الصرف"
+   ],
+   "automationCeiling": "ASSISTED",
+   "escalationRoleKey": "VIRTUAL_CFO",
+   "isSoftwareRole": true,
+   "noteEn": "A software role, not a person. Assign one of your own users to cover it, or it runs as software only.",
+   "noteAr": "دور برمجي وليس شخصًا. عيّن أحد مستخدمي شركتك لتغطيته، وإلا يعمل بوصفه برنامجًا فقط.",
+   "automationLevel": null,
+   "assignedUser": null,
+   "assignmentInactiveUser": false,
+   "queue": {
+    "open": 0,
+    "inProgress": 0,
+    "blocked": 0,
+    "overdue": 0
+   },
+   "ownedEngagements": 0
+  },
+  {
+   "roleKey": "FPA_MANAGER",
+   "nameEn": "FP&A Manager",
+   "nameAr": "مدير التخطيط والتحليل المالي",
+   "departmentKey": "fpa",
+   "departmentNameEn": "Financial Planning & Analysis",
+   "departmentNameAr": "التخطيط والتحليل المالي",
+   "responsibilitiesEn": [
+    "Budgets, rolling forecasts and scenarios",
+    "Variance analysis and management accounts",
+    "Driver-based and strategic plans"
+   ],
+   "responsibilitiesAr": [
+    "الموازنات والتنبؤات المتجددة والسيناريوهات",
+    "تحليل الانحرافات والحسابات الإدارية",
+    "الخطط المبنية على المحركات والخطط الاستراتيجية"
+   ],
+   "automationCeiling": "AUTOPILOT",
+   "escalationRoleKey": "VIRTUAL_CFO",
+   "isSoftwareRole": true,
+   "noteEn": "A software role, not a person. Assign one of your own users to cover it, or it runs as software only.",
+   "noteAr": "دور برمجي وليس شخصًا. عيّن أحد مستخدمي شركتك لتغطيته، وإلا يعمل بوصفه برنامجًا فقط.",
+   "automationLevel": null,
+   "assignedUser": null,
+   "assignmentInactiveUser": false,
+   "queue": {
+    "open": 0,
+    "inProgress": 0,
+    "blocked": 0,
+    "overdue": 0
+   },
+   "ownedEngagements": 0
+  },
+  {
+   "roleKey": "TAX_SPECIALIST",
+   "nameEn": "Tax Specialist",
+   "nameAr": "أخصائي الضرائب",
+   "departmentKey": "tax",
+   "departmentNameEn": "Tax & Compliance Operations",
+   "departmentNameAr": "العمليات الضريبية والالتزام",
+   "responsibilitiesEn": [
+    "VAT, zakat and withholding preparation",
+    "Tax-to-ledger reconciliation",
+    "Tax calendar and e-invoicing status"
+   ],
+   "responsibilitiesAr": [
+    "إعداد ضريبة القيمة المضافة والزكاة والاستقطاع",
+    "مطابقة الضريبة مع الأستاذ العام",
+    "التقويم الضريبي وحالة الفوترة الإلكترونية"
+   ],
+   "automationCeiling": "ASSISTED",
+   "escalationRoleKey": "VIRTUAL_CFO",
+   "isSoftwareRole": true,
+   "noteEn": "A software role, not a person. Assign one of your own users to cover it, or it runs as software only.",
+   "noteAr": "دور برمجي وليس شخصًا. عيّن أحد مستخدمي شركتك لتغطيته، وإلا يعمل بوصفه برنامجًا فقط.",
+   "automationLevel": null,
+   "assignedUser": null,
+   "assignmentInactiveUser": false,
+   "queue": {
+    "open": 0,
+    "inProgress": 0,
+    "blocked": 0,
+    "overdue": 0
+   },
+   "ownedEngagements": 0
+  },
+  {
+   "roleKey": "COST_ANALYST",
+   "nameEn": "Cost & Profitability Analyst",
+   "nameAr": "محلل التكاليف والربحية",
+   "departmentKey": "cost",
+   "departmentNameEn": "Cost & Profitability Advisory",
+   "departmentNameAr": "استشارات التكاليف والربحية",
+   "responsibilitiesEn": [
+    "Product, customer, branch and project profitability",
+    "Manufacturing variances and expense analysis",
+    "Pricing and cost-reduction studies"
+   ],
+   "responsibilitiesAr": [
+    "ربحية المنتجات والعملاء والفروع والمشاريع",
+    "انحرافات التصنيع وتحليل المصروفات",
+    "دراسات التسعير وخفض التكاليف"
+   ],
+   "automationCeiling": "AUTOPILOT",
+   "escalationRoleKey": "VIRTUAL_CFO",
+   "isSoftwareRole": true,
+   "noteEn": "A software role, not a person. Assign one of your own users to cover it, or it runs as software only.",
+   "noteAr": "دور برمجي وليس شخصًا. عيّن أحد مستخدمي شركتك لتغطيته، وإلا يعمل بوصفه برنامجًا فقط.",
+   "automationLevel": null,
+   "assignedUser": null,
+   "assignmentInactiveUser": false,
+   "queue": {
+    "open": 0,
+    "inProgress": 0,
+    "blocked": 0,
+    "overdue": 0
+   },
+   "ownedEngagements": 0
+  },
+  {
+   "roleKey": "CORPORATE_FINANCE_ANALYST",
+   "nameEn": "Corporate Finance Analyst",
+   "nameAr": "محلل تمويل الشركات",
+   "departmentKey": "corpfin",
+   "departmentNameEn": "Corporate Finance & Investment",
+   "departmentNameAr": "تمويل الشركات والاستثمار",
+   "responsibilitiesEn": [
+    "Capex and investment appraisal",
+    "Financing structure and valuation",
+    "Business plans and due-diligence packs"
+   ],
+   "responsibilitiesAr": [
+    "تقييم النفقات الرأسمالية والاستثمارات",
+    "هيكل التمويل والتقييم",
+    "خطط الأعمال وحزم الفحص النافي للجهالة"
+   ],
+   "automationCeiling": "RECOMMEND",
+   "escalationRoleKey": "VIRTUAL_CFO",
+   "isSoftwareRole": true,
+   "noteEn": "A software role, not a person. Assign one of your own users to cover it, or it runs as software only.",
+   "noteAr": "دور برمجي وليس شخصًا. عيّن أحد مستخدمي شركتك لتغطيته، وإلا يعمل بوصفه برنامجًا فقط.",
+   "automationLevel": null,
+   "assignedUser": null,
+   "assignmentInactiveUser": false,
+   "queue": {
+    "open": 0,
+    "inProgress": 0,
+    "blocked": 0,
+    "overdue": 0
+   },
+   "ownedEngagements": 0
+  },
+  {
+   "roleKey": "FINANCE_SYSTEMS_LEAD",
+   "nameEn": "Finance Systems & Transformation Lead",
+   "nameAr": "قائد أنظمة المالية والتحول",
+   "departmentKey": "transformation",
+   "departmentNameEn": "Finance Transformation",
+   "departmentNameAr": "التحول المالي",
+   "responsibilitiesEn": [
+    "Data readiness and finance diagnostics",
+    "Chart of accounts, process and controls design",
+    "Automation roadmap and ERP adoption"
+   ],
+   "responsibilitiesAr": [
+    "جاهزية البيانات وتشخيص الوظيفة المالية",
+    "تصميم دليل الحسابات والإجراءات والضوابط",
+    "خارطة الأتمتة وتبنّي النظام"
+   ],
+   "automationCeiling": "ASSISTED",
+   "escalationRoleKey": "VIRTUAL_CFO",
+   "isSoftwareRole": true,
+   "noteEn": "A software role, not a person. Assign one of your own users to cover it, or it runs as software only.",
+   "noteAr": "دور برمجي وليس شخصًا. عيّن أحد مستخدمي شركتك لتغطيته، وإلا يعمل بوصفه برنامجًا فقط.",
+   "automationLevel": null,
+   "assignedUser": null,
+   "assignmentInactiveUser": false,
+   "queue": {
+    "open": 0,
+    "inProgress": 0,
+    "blocked": 0,
+    "overdue": 0
+   },
+   "ownedEngagements": 0
+  }
+ ],
+ "coveredByPeople": 0,
+ "softwareOnly": 9
+}

@@ -1,5 +1,7 @@
 import 'package:saudiaaaa/core/utils/json_parse.dart';
+import 'package:saudiaaaa/features/inventory/domain/entities/new_product.dart';
 import 'package:saudiaaaa/features/inventory/domain/entities/product.dart';
+import 'package:saudiaaaa/features/inventory/domain/entities/warehouse.dart';
 
 /// GET /inventory/products -> bare JSON array.
 ///
@@ -11,6 +13,9 @@ import 'package:saudiaaaa/features/inventory/domain/entities/product.dart';
 ///  stockLevel:num,  // computed by the backend, real number
 ///  _count:{stockMovements:int}}
 /// ```
+/// `GET /inventory/products/{id}` may add
+/// `byWarehouse:[{warehouseId, warehouseName, quantity}]` (the shape the
+/// website's stock reports read).
 class ProductModel {
   const ProductModel._();
 
@@ -31,6 +36,47 @@ class ProductModel {
       unitPrice: asDouble(json['sellingPrice']),
       category: asString(json['category']),
       categoryAr: asString(json['category']),
+      costPrice: asDouble(json['costPrice']),
+      unitOfMeasure: asString(json['unitOfMeasure']),
+      isActive: asBool(json['isActive'], fallback: true),
+      tracksStock: asBool(json['trackInventory'], fallback: true),
+      byWarehouse: [
+        for (final row in asMapList(json['byWarehouse']))
+          WarehouseStock(
+            warehouseId: asInt(row['warehouseId']),
+            name: asString(row['warehouseName']),
+            nameAr: asString(
+              row['warehouseNameAr'],
+              fallback: asString(row['warehouseName']),
+            ),
+            quantity: asInt(row['quantity']),
+          ),
+      ],
     );
+  }
+}
+
+/// Serialises a [NewProduct] for `POST /inventory/products`.
+///
+/// Optional fields are left out rather than sent empty: this backend's DTOs
+/// reject unknown or malformed properties outright.
+class NewProductPayload {
+  const NewProductPayload._();
+
+  static Map<String, dynamic> toJson(NewProduct product) {
+    final nameAr = product.nameAr.trim();
+    final sku = product.sku.trim();
+    final unit = product.unitOfMeasure.trim();
+    return <String, dynamic>{
+      'name': product.name.trim(),
+      if (nameAr.isNotEmpty) 'nameAr': nameAr,
+      if (sku.isNotEmpty) 'sku': sku,
+      'category': product.category.trim(),
+      if (unit.isNotEmpty) 'unitOfMeasure': unit,
+      'costPrice': product.costPrice,
+      'sellingPrice': product.sellingPrice,
+      'reorderPoint': product.reorderPoint,
+      if (!product.tracksStock) 'trackInventory': false,
+    };
   }
 }
